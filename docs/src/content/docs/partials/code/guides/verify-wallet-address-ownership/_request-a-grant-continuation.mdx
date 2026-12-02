@@ -86,6 +86,7 @@ coming soon
 <TabItem label='Elixir' icon='seti:elixir'>
 
 ```elixir wrap
+# The continue field holds the continue URI and access token
 {:ok, user_verification_grant} =
   OpenPayments.Grant.continue(client, grant.continue, %{
     "interact_ref" => interact_ref
