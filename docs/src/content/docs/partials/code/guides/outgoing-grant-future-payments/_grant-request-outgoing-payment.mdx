@@ -177,11 +177,13 @@ var limits = Limits.debit(
   interval
 );
 
-// Requests an interactive outgoing payment grant (`read` and `create` actions) for the user's wallet address
+// Requests an interactive outgoing payment grant (`read` and `create` actions) for the user's wallet address.
+// This is the initial grant request: the SDK sends the return URI and nonce as `interact.finish`.
+// The returned pending grant is continued in a later step.
 var grantRequest = client.auth().grant().continuation(
   userWalletAddress,
   limits,
-  URI.create("https://paymentplatform.example/finish/abc123"), // where to redirect the user to after they've completed the interaction
+  URI.create("https://paymentplatform.example/finish/..."), // where to redirect the user to after they've completed the interaction
   NONCE
 );
 ```
