@@ -1,6 +1,6 @@
 ---
 title: Get spent amounts for current outgoing payment grant
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -170,6 +170,8 @@ func main() {
 
 ```java wrap
 // Import dependencies
+import java.math.BigDecimal;
+import java.net.URI;
 import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
 import org.interledger.openpayments.IOpenPaymentsClient;
 import org.interledger.openpayments.model.common.Amount;
@@ -203,6 +205,8 @@ URI.create(urlToOpen),
 // Grant continuation: the SDK POSTs the `interact_ref` to the pending grant's `continue.uri`,
 // authorized with its `continue.access_token`, and returns the grant with the access token
 var outgoingPaymentGrant = client.auth().grant().finalize(pendingGrant, "Reference from USER interaction.");
+
+// OUTGOING PAYMENTS ARE CREATED USING THIS GRANT
 
 // Get spent amounts (The token will be extracted from [outgoingPaymentGrant])
 var grantSpentAmounts = client.payment().getGrantSpentAmounts(walletAddress, outgoingPaymentGrant);

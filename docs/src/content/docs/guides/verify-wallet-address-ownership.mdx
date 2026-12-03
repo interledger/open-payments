@@ -1,6 +1,6 @@
 ---
 title: Verify ownership of a wallet address
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -122,9 +122,13 @@ Include the `interact_ref` returned in the redirect URI's query parameters.
 
 ```json wrap
 {
-  "access_token": {
-    "value": "...", // final access token
-    "manage": "https://auth.cloudninebank.example.com/token/{...}" // management uri for the access token
+  "subject": {
+    "sub_ids": [
+      {
+        "id": "https://cloudninebank.example.com/user", // the wallet address the user proved access to
+        "format": "uri"
+      }
+    ]
   },
   "continue": {
     "access_token": {
@@ -137,4 +141,4 @@ Include the `interact_ref` returned in the redirect URI's query parameters.
 
 </details>
 
-If the continuation request succeeds and returns the access token details, the identity provider (IdP) has successfully verified that the user owns the specified wallet address.
+If the continuation request succeeds, the response contains a `subject` object instead of an access token. Check that the `id` in `subject.sub_ids` matches the wallet address you requested in Step 2. If it does, the identity provider (IdP) has successfully verified that the user owns the specified wallet address.
