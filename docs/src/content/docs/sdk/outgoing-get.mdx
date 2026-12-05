@@ -1,6 +1,6 @@
 ---
 title: Get an outgoing payment
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-05
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -265,7 +265,7 @@ Console.WriteLine($"OUTGOING PAYMENT: {JsonConvert.SerializeObject(outgoingPayme
   )
 
 # Output
-IO.inspect(outgoing_payment, label: "OUTGOING PAYMENT")
+IO.inspect(OpenPayments.Types.OutgoingPayment.to_map(outgoing_payment), label: "OUTGOING PAYMENT")
 ```
 
 </TabItem>

@@ -1,6 +1,6 @@
 ---
 title: Create an outgoing payment grant request
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-05
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -960,7 +960,7 @@ coming soon
   })
 
 # Output
-IO.inspect(grant, label: "GRANT")
+IO.inspect(OpenPayments.Types.GrantResponse.to_map(grant), label: "GRANT")
 IO.puts("Please interact at the following URL: #{grant.interact.redirect}")
 ```
 

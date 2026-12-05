@@ -1,6 +1,6 @@
 ---
 title: Get a quote
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-05
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -244,7 +244,7 @@ Console.WriteLine($"QUOTE: {JsonConvert.SerializeObject(quote, Formatting.Indent
 {:ok, quote} = OpenPayments.Quote.get(client, QUOTE_URL, access_token: QUOTE_ACCESS_TOKEN)
 
 # Output
-IO.inspect(quote, label: "QUOTE")
+IO.inspect(OpenPayments.Types.Quote.to_map(quote), label: "QUOTE")
 ```
 
 </TabItem>

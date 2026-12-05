@@ -1,6 +1,6 @@
 ---
 title: List outgoing payments
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-05
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -335,7 +335,7 @@ Console.WriteLine($"OUTGOING PAYMENTS: {JsonConvert.SerializeObject(list, Format
   )
 
 # Output
-IO.inspect(outgoing_payments, label: "OUTGOING PAYMENTS")
+IO.inspect(OpenPayments.Types.OutgoingPaymentPaginationResult.to_map(outgoing_payments), label: "OUTGOING PAYMENTS")
 ```
 
 </TabItem>

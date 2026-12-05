@@ -1,6 +1,6 @@
 ---
 title: Get an incoming payment
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-05
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -354,7 +354,7 @@ Console.WriteLine($"INCOMING PAYMENT: {JsonConvert.SerializeObject(incomingPayme
   )
 
 # Output
-IO.inspect(incoming_payment, label: "INCOMING PAYMENT")
+IO.inspect(OpenPayments.Types.IncomingPaymentWithMethods.to_map(incoming_payment), label: "INCOMING PAYMENT")
 ```
 
 #### Get without authentication
@@ -367,7 +367,7 @@ IO.inspect(incoming_payment, label: "INCOMING PAYMENT")
 {:ok, incoming_payment} = OpenPayments.IncomingPayment.get_public(client, INCOMING_PAYMENT_URL)
 
 # Output
-IO.inspect(incoming_payment, label: "INCOMING PAYMENT")
+IO.inspect(OpenPayments.Types.PublicIncomingPayment.to_map(incoming_payment), label: "INCOMING PAYMENT")
 ```
 
 </TabItem>
