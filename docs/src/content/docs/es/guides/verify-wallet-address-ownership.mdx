@@ -1,6 +1,6 @@
 ---
 title: Verificar la titularidad de una dirección de billetera
-lastUpdated: 2026-10-30
+lastUpdated: 2026-12-03
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -122,9 +122,13 @@ Incluya la `interact_ref` devuelta en los parámetros de consulta del URI de red
 
 ```json wrap
 {
-  "access_token": {
-    "value": "...", // final access token
-    "manage": "https://auth.cloudninebank.example.com/token/{...}" // management uri for the access token
+  "subject": {
+    "sub_ids": [
+      {
+        "id": "https://cloudninebank.example.com/user", // the wallet address the user proved access to
+        "format": "uri"
+      }
+    ]
   },
   "continue": {
     "access_token": {
@@ -137,4 +141,4 @@ Incluya la `interact_ref` devuelta en los parámetros de consulta del URI de red
 
 </details>
 
-Si la solicitud de continuación se completa con éxito y devuelve los detalles del token de acceso, el proveedor de identidad (IdP) habrá verificado satisfactoriamente que el usuario es propietario de la dirección de billetera especificada.
+Si la solicitud de continuación se completa con éxito, la respuesta incluye un objeto `subject` en lugar de un token de acceso. Compruebe que el `id` en `subject.sub_ids` coincide con la dirección de billetera que solicitó en el paso 2. Si coincide, el proveedor de identidad (IdP) habrá verificado satisfactoriamente que el usuario es propietario de la dirección de billetera especificada.
