@@ -1,6 +1,6 @@
 ---
 title: Get spent amounts for current outgoing payment grant
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-03
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -170,7 +170,53 @@ func main() {
 <JavaButton />
 
 ```java wrap
-// Coming soon
+// Import dependencies
+import java.math.BigDecimal;
+import java.net.URI;
+import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+import org.interledger.openpayments.IOpenPaymentsClient;
+import org.interledger.openpayments.model.common.Amount;
+import org.interledger.openpayments.model.grant.Limits;
+
+// Initialize client
+var client = OpenPaymentsHttpClient.defaultClient(
+"WalletAddress",
+"PrivateKeyPEM",
+"KeyId"
+);
+
+// Get sender wallet address information
+var walletAddress = client.walletAddress().get("https://cloudninebank.example.com/customer");
+
+// Request an outgoing payment grant
+var limits = Limits.debit(Amount.build(new BigDecimal("100.00"), "USD"));
+
+// Where to redirect the user to after they've completed the interaction
+var returnUrl = "https://example.com/redirect?paymentId=1234";
+
+// Initial grant request; the SDK sends the return URI and nonce as `interact.finish`
+var pendingGrant = client.auth().grant().continuation(
+walletAddress,
+limits,
+URI.create(returnUrl),
+"test" // unique value your client generates, used to verify the `hash` on the return URL
+);
+
+// USER APPROVES REQUEST
+
+// Grant continuation: the SDK POSTs the `interact_ref` to the pending grant's `continue.uri`,
+// authorized with its `continue.access_token`, and returns the grant with the access token.
+// `interactRef` is the `interact_ref` query parameter the auth server adds to the return URL
+var outgoingPaymentGrant = client.auth().grant().finalize(pendingGrant, interactRef);
+
+// OUTGOING PAYMENTS ARE CREATED USING THIS GRANT
+
+// Get spent amounts (The token will be extracted from [outgoingPaymentGrant])
+var grantSpentAmounts = client.payment().getGrantSpentAmounts(walletAddress, outgoingPaymentGrant);
+
+// Output
+log.info("GRANT_SPENT_DEBIT_AMOUNT: {}", grantSpentAmounts.getSpentDebitAmount());
+// GRANT_SPENT_DEBIT_AMOUNT: Amount(assetCode=USD, assetScale=2, value=800)
 ```
 
 </TabItem>
