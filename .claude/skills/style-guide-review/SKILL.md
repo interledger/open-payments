@@ -25,7 +25,7 @@ Before writing any output, work through every item in the Blocker checklist belo
 2. **CodeBlock component:** Search the file for `CodeBlock`. Any import of `CodeBlock` or any `<CodeBlock` tag is a Blocker — even if the import is unused. Suggested fix: remove the import; use native Starlight code block titles (` ```ts title="filename.ts" `).
 3. **Tabs syncKey:** Find every `<Tabs`. If any lacks `syncKey="langs"`, flag it as a Blocker.
 4. **TabItem icon:** Find every `<TabItem`. If any lacks an `icon=` attribute entirely, flag it as a Blocker. Do not flag specific icon values.
-5. **TypeScript tab label:** The first `<TabItem` in any `<Tabs>` block must have a label of exactly `"TypeScript/NodeJS"` or `"TypeScript/JavaScript"`. Any other label (e.g. `"TypeScript"` alone) is a Blocker.
+5. **TypeScript tab label:** The first `<TabItem` in any `<Tabs>` block must have a label of exactly `"TypeScript/NodeJS"`. Any other label (including `"TypeScript/JavaScript"`, which is the legacy value from before the open-payments-node repo existed) is a Blocker.
 6. **Code fence wrap:** Find every code fence inside a `<Tabs>` component. If any lacks the `wrap` attribute (e.g. ` ```ts ` without ` ```ts wrap `), flag it as a Blocker.
 7. **Hidden component:** Any `<Hidden>` component anywhere in the file is a Blocker.
 8. **Disclosure component:** Any `<Disclosure>` component is a Blocker — use native `<details>` / `<summary>` instead.
@@ -42,7 +42,7 @@ The severity of every finding is fixed by this table. Do not decide severity you
 | CodeBlock component (import or use) | **Blocker** |
 | Missing `syncKey="langs"` on `<Tabs>` | **Blocker** |
 | `<TabItem>` missing `icon` attribute | **Blocker** |
-| Wrong TypeScript tab label | **Blocker** |
+| TypeScript tab label not `TypeScript/NodeJS` | **Blocker** |
 | Code fence in tab missing `wrap` | **Blocker** |
 | `<Hidden>` component present | **Blocker** |
 | `<Disclosure>` component present | **Blocker** |
@@ -142,7 +142,7 @@ Flag if a guide is missing any required section.
 
 **Tabs component requirements:**
 - Must have `syncKey="langs"` on the opening `<Tabs>` tag. Flag if missing.
-- Tab order: TypeScript/NodeJS (or TypeScript/JavaScript) → Rust → PHP → Go → Java → .NET
+- Tab order: TypeScript/NodeJS → Rust → PHP → Go → Java → .NET
 - Each TabItem must have an `icon` attribute. Flag if the `icon` attribute is missing entirely. Do not flag specific icon values — the convention varies across pages and both `icon='node'` and `icon='seti:javascript'` are acceptable for the TypeScript tab.
 - Code fences inside tabs must use the `wrap` attribute: ` ```ts wrap `
 
