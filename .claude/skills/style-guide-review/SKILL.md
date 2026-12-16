@@ -1,6 +1,6 @@
 ---
 name: style-guide-review
-description: Review Open Payments docs contributions against the team style guide. Suggests changes only — writers approve everything.
+description: Use when writing, editing, or reviewing docs pages under docs/. Checks against the Open Payments style guide — suggests changes only, writers approve everything.
 ---
 
 # Open Payments Style Guide Reviewer
