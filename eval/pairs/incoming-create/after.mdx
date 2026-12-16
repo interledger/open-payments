@@ -1,0 +1,323 @@
+---
+title: Create an incoming payment
+---
+
+import { LinkOut } from '@interledger/docs-design-system'
+import { Tabs, TabItem, LinkButton, Badge } from '@astrojs/starlight/components'
+import Begin from '/src/content/docs/partials/_before-you-begin.mdx'
+import Ts from '/src/content/docs/partials/_ts-init-config.mdx'
+import TsButton from '/src/content/docs/partials/sdk/_ts-button.mdx'
+import RustButton from '/src/content/docs/partials/sdk/_rust-button.mdx'
+import PhpButton from '/src/content/docs/partials/sdk/_php-button.mdx'
+import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
+import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
+import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
+
+The [Create Incoming Payment API](/apis/resource-server/operations/create-incoming-payment) lets you request the creation of an incoming payment resource. An incoming payment resource must be created before any payments can be sent to a wallet address.
+
+The code snippets below let an authorized client, with the requisite grant, request an incoming payment resource for \$10 USD at a given wallet address. After the resource is created, one or more payments up to \$10 can be sent to the wallet address.
+
+## Before you begin
+
+<Begin />
+
+## Create an incoming payment resource
+
+<Badge text="Authenticated client required" variant="note" />
+
+<Tabs syncKey="langs">
+<TabItem label='TypeScript/NodeJS' icon='node'>
+<TsButton />
+
+<details>
+  <summary>Initial configuration</summary>
+  <Ts />
+</details>
+
+```ts wrap
+// Import dependencies
+import { createAuthenticatedClient } from '@interledger/open-payments'
+
+// Initialize client
+const client = await createAuthenticatedClient({
+  walletAddressUrl: CLIENT_WALLET_ADDRESS,
+  privateKey: PRIVATE_KEY_PATH,
+  keyId: KEY_ID
+})
+
+// Get wallet address information
+const walletAddress = await client.walletAddress.get({
+  url: WALLET_ADDRESS
+})
+
+// Create incoming payment
+const incomingPayment = await client.incomingPayment.create(
+  {
+    url: walletAddress.resourceServer,
+    accessToken: INCOMING_PAYMENT_ACCESS_TOKEN
+  },
+  {
+    walletAddress: WALLET_ADDRESS,
+    incomingAmount: {
+      value: '1000',
+      assetCode: 'USD',
+      assetScale: 2
+    },
+    expiresAt: new Date(Date.now() + 60_000 * 10).toISOString()
+  }
+)
+
+// Output
+console.log('INCOMING_PAYMENT_URL =', incomingPayment.id)
+```
+
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/incoming-payment/incoming-payment-create.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/incoming-payment/incoming-payment-create.js'>View full JS source</LinkOut>
+
+</TabItem>
+<TabItem label="Rust" icon='seti:rust'>
+<RustButton />
+
+```rust wrap
+// Import dependencies
+use open_payments::client::api::AuthenticatedResources;
+use open_payments::client::api::UnauthenticatedResources;
+use open_payments::client::utils::get_resource_server_url;
+use open_payments::client::OpClientError;
+use open_payments::snippets::utils::{create_authenticated_client, get_env_var, load_env};
+use open_payments::types::{resource::CreateIncomingPaymentRequest, Amount};
+
+// Initialize client
+let client = create_authenticated_client()?;
+
+// Prepare incoming payment request
+let access_token = get_env_var("INCOMING_PAYMENT_ACCESS_TOKEN")?;
+let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
+let resource_server_url = get_resource_server_url(&wallet_address_url)?;
+
+// Unwrap is safe here because we are adding a positive duration to the current time
+let expires_at = Utc::now()
+    .checked_add_signed(Duration::minutes(10000))
+    .unwrap();
+
+let request = CreateIncomingPaymentRequest {
+    wallet_address: wallet_address_url,
+    incoming_amount: Some(Amount {
+        value: "1000".to_string(),
+        asset_code: "EUR".to_string(),
+        asset_scale: 2u8,
+    }),
+    expires_at: Some(expires_at),
+    metadata: None,
+};
+
+// Create incoming payment
+println!(
+    "Incoming payment create request JSON: {}",
+    serde_json::to_string_pretty(&request)?
+);
+
+let payment = client
+    .incoming_payments()
+    .create(&resource_server_url, &request, Some(&access_token))
+    .await?;
+
+// Output
+println!("Created incoming payment: {payment:#?}");
+
+```
+
+<LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/incoming-payment/incoming-payment-create.rs">
+  View full source
+</LinkOut>
+
+</TabItem>
+<TabItem label='PHP' icon='seti:php'>
+<PhpButton />
+
+```php wrap
+// Import dependencies
+use OpenPayments\AuthClient;
+use OpenPayments\Config\Config;
+
+// Initialize client
+$config = new Config(
+    $WALLET_ADDRESS,
+    $PRIVATE_KEY,
+    $KEY_ID
+);
+$opClient = new AuthClient($config);
+
+// Create incoming payment
+$newIncomingPayment = $opClient->incomingPayment()->create(
+    [
+        'url' => $wallet->resourceServer,
+        'access_token' => $INCOMING_PAYMENT_GRANT_ACCESS_TOKEN
+    ],
+    [
+        'walletAddress' => $config->getWalletAddressUrl(),
+        'incomingAmount' => [
+            'value' => "130",
+            'assetCode' => 'USD',
+            'assetScale' => 2
+        ],
+        'metadata' => [
+            'description' => 'Test php snippets transaction with $1,30 amount',
+            'externalRef' => 'INVOICE-' . uniqid()
+        ],
+        'expiresAt' => (new \DateTime())->add(new \DateInterval('PT59M'))->format("Y-m-d\TH:i:s.v\Z")
+    ]
+);
+
+// Output
+echo 'INCOMING_PAYMENT_URL: ' . $newIncomingPayment->id . PHP_EOL;
+echo 'INCOMING PAYMENT OBJECT:' . PHP_EOL . print_r($newIncomingPayment, true);
+```
+
+<LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/IncomingPayment/IncomingPaymentCreate.php'>View full source</LinkOut>
+</TabItem>
+
+<TabItem label="Go" icon='seti:go'>
+<GoButton />
+
+```go wrap
+package main
+
+// Import dependencies
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"time"
+
+  op "github.com/interledger/open-payments-go"
+  rs "github.com/interledger/open-payments-go/generated/resourceserver"
+
+)
+
+func main() {
+  // Initialize client
+  client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
+  if err != nil {
+    log.Fatalf("Error creating authenticated client: %v\n", err)
+  }
+
+  // Create incoming payment
+  expiresAt := time.Now().Add(10 * time.Minute)
+  incomingPayment, err := client.IncomingPayment.Create(context.TODO(), op.IncomingPaymentCreateParams{
+    BaseURL:     RESOURCE_SERVER_URL,
+    AccessToken: ACCESS_TOKEN,
+    Payload: rs.CreateIncomingPaymentJSONBody{
+      WalletAddressSchema: WALLET_ADDRESS_URL,
+      IncomingAmount: &rs.Amount{
+        Value:      "1000",
+        AssetCode:  "USD",
+        AssetScale: 2,
+      },
+      ExpiresAt: &expiresAt,
+    },
+  })
+  if err != nil {
+    log.Fatalf("Error creating incoming payment: %v\n", err)
+  }
+
+  // Output
+  incomingPaymentJSON, err := json.MarshalIndent(incomingPayment, "", "  ")
+  if err != nil {
+    log.Fatalf("Error marshaling incoming payment: %v\n", err)
+  }
+  fmt.Println("INCOMING PAYMENT:", string(incomingPaymentJSON))
+  fmt.Println("INCOMING PAYMENT URL =", *incomingPayment.Id)
+}
+
+```
+
+</TabItem>
+<TabItem label='Java' icon='seti:java'>
+<JavaButton />
+
+```java wrap
+// Import dependencies
+import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+import org.interledger.openpayments.IOpenPaymentsClient;
+
+// Initialize client
+IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
+"WalletAddress",
+"PrivateKeyPEM",
+"KeyId"
+);
+
+// Get wallet address information
+var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/merchant");
+
+// Create incoming payment
+var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
+var incomingPayment = client.payment().createIncoming(receiverWallet, grantRequest, BigDecimal.valueOf(11.25));
+
+// Output
+log.info("INCOMING_PAYMENT: {}", incomingPayment);
+```
+
+</TabItem>
+<TabItem label='.NET' icon='seti:c-sharp'>
+<NetButton />
+
+```csharp wrap
+// Import dependencies
+using Microsoft.Extensions.DependencyInjection;
+using OpenPayments.Sdk.Clients;
+using OpenPayments.Sdk.Extensions;
+using OpenPayments.Sdk.Generated.Resource;
+using OpenPayments.Sdk.HttpSignatureUtils;
+
+// Initialize client
+var client = new ServiceCollection()
+    .UseOpenPayments(opts =>
+    {
+        opts.UseAuthenticatedClient = true;
+        opts.KeyId = CLIENT_ID;
+        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
+        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
+    })
+    .BuildServiceProvider()
+    .GetRequiredService<IAuthenticatedClient>();
+
+// Get wallet address information
+var walletAddress = await client.GetWalletAddressAsync(WALLET_ADDRESS);
+
+// Create Incoming Payment
+var incomingPayment = await client.CreateIncomingPaymentAsync(
+    new AuthRequestArgs
+    {
+        Url = walletAddress.ResourceServer,
+        AccessToken = INCOMING_PAYMENT_ACCESS_TOKEN,
+    },
+    new IncomingPaymentBody
+    {
+        WalletAddress = walletAddress.Id,
+        IncomingAmount = new Amount
+        {
+            Value = "1000",
+            AssetCode = walletAddress.AssetCode,
+            AssetScale = walletAddress.AssetScale
+        },
+        ExpiresAt = DateTime.UtcNow.AddMinutes(10),
+    }
+);
+
+// Output
+Console.WriteLine($"INCOMING_PAYMENT_URL = {incomingPayment.Id.ToString()}");
+```
+
+<LinkOut href="https://github.com/interledger/open-payments-dotnet/blob/main/OpenPayments.Snippets/Services/Authenticated/IncomingPaymentService.cs#L40-L56">
+  View full source
+</LinkOut>
+</TabItem>
+</Tabs>
+
+## References
+
+- [API specification](/apis/resource-server/operations/create-incoming-payment)

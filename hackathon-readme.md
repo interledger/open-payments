@@ -1,0 +1,118 @@
+# Style Guide as a Skill: AI-assisted docs contributions
+
+**Branch:** `hackathon/style-guide-reviewer`  
+**Presented by:** Brad Dow, Interledger Foundation  
+**Hackathon:** December 2026 — ILF internal AI upskilling event
+
+---
+
+## What this is
+
+A Claude Code Agent Skill that packages the Open Payments style guide as executable AI instructions, plus a GitHub Action that runs the reviewer automatically on any PR when a maintainer adds the `docs-review` label.
+
+The goal: help developers contributing docs PRs get style feedback without waiting for a writer to review.
+
+**Writers approve everything.** The reviewer only suggests.
+
+---
+
+## Project files
+
+| File | What it is |
+|------|-----------|
+| [.claude/skills/style-guide-review/SKILL.md](.claude/skills/style-guide-review/SKILL.md) | The skill — style rules distilled from the Notion style guide, packaged for Claude Code |
+| [.github/workflows/style-guide-review.yml](.github/workflows/style-guide-review.yml) | GitHub Action — runs the reviewer on labeled PRs |
+| [eval/pairs/](eval/pairs/) | Before/after file pairs extracted from real PRs for scoring (9 pairs) |
+| [eval/scoring/round-1.md](eval/scoring/round-1.md) | Round 1 scoring (2 pairs, initial pass) |
+| [eval/scoring/round-2.md](eval/scoring/round-2.md) | Round 2 scoring (9 pairs, includes Vale overlap analysis and cost estimate) |
+
+---
+
+## How the GitHub Action works
+
+1. A developer opens a docs PR
+2. A maintainer (writer) adds the `docs-review` label
+3. The action triggers, runs the skill against changed `.mdx` files
+4. Claude posts inline PR comments with specific suggested text
+5. The writer reviews the suggestions alongside the PR diff and approves or dismisses
+
+**Security design:**
+- Trigger: `pull_request: labeled` only — not automatic, requires maintainer action
+- No `pull_request_target` — secrets are never exposed to PR code
+- Permissions: `contents: read`, `pull-requests: write` only
+- Requires `ANTHROPIC_API_KEY` secret in repo settings (maintainer-managed)
+- Cost guards: `timeout-minutes: 10`, `--max-turns 5`, concurrency lock per PR
+
+**Known limitation — fork PRs:**
+GitHub does not pass repository secrets to `pull_request` workflows triggered by fork PRs. Outside contributors almost always open PRs from forks, so the reviewer won't have an API key on exactly those PRs. Same-repo branches work fine (the demo runs on a same-repo branch). A safe pattern for fork PRs (using `workflow_run` or a trusted reviewer bot) is future work — the security trade-offs deserve a proper review before shipping.
+
+---
+
+## How to use the skill manually (Claude Code)
+
+Invoke the skill at any time in this repo:
+
+```
+/style-guide-review
+```
+
+Then tell it what to review: a file path, a PR URL, or a paste of text.
+
+---
+
+## Eval methodology
+
+The eval set is built from real PRs: developer contributions (BEFORE) vs. writer-corrected versions (AFTER).
+
+| Pair | Before | After | Type |
+|------|--------|-------|------|
+| grant-continue | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| grant-revoke | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| grant-create-incoming | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| grant-create-outgoing | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| incoming-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| outgoing-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| quote-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
+| outgoing-grant-spent-amounts | `09b0a49` PR #841 (Bogdan S) | `aa38e388` PR #857 (Melissa) | violations |
+| incoming-get-clean | current HEAD (Melissa-edited) | same | clean/false positive test |
+
+See [eval/scoring/round-2.md](eval/scoring/round-2.md) for full results including Vale overlap analysis and cost per run.
+
+---
+
+## Setup required
+
+To run the GitHub Action in a repo, a maintainer needs to:
+
+1. Add an `ANTHROPIC_API_KEY` secret to the repo settings
+2. Create a `docs-review` label in the repo's Labels settings
+
+The skill works immediately for anyone with Claude Code installed in this repo — no setup needed.
+
+---
+
+## Eval results summary
+
+| Metric | Value |
+|--------|-------|
+| Eval pairs | 9 |
+| True positives | 26 |
+| False positives (before fix) | 2 (one rule, icon prescription) |
+| False positives (after fix) | 0 |
+| Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
+| Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
+| Skill flags on same 10 pages | 0 |
+| Cost per PR review | ~$0.03–0.04 |
+| Cost per 50 PRs/year | ~$1.50–2.00 |
+
+See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-pages-scan.md](eval/scoring/clean-pages-scan.md) for full details.
+
+---
+
+## What we learned / what's next
+
+- Mechanical style rules (missing `syncKey`, missing `wrap`, deprecated component imports) are reliable signal — 0 false positives on clean pages
+- Vale handles prose lint; the skill handles MDX structure — genuinely complementary, 0% overlap
+- The 2 FPs from round 2 came from one over-specified rule (icon value); softening it dropped FPs to zero
+- Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
+- Editorial decisions (restructure the lead paragraph) are intentionally out of scope

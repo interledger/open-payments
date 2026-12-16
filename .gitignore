@@ -127,3 +127,11 @@ vale
 
 # Local Netlify folder
 .netlify
+
+# Claude Code — expose skills for this hackathon demo while keeping settings private
+!.claude/
+!.claude/skills/
+!.claude/skills/**
+.claude/settings.json
+.claude/settings.local.json
+.claude/worktrees/

@@ -1,0 +1,396 @@
+---
+title: Create an incoming payment grant request
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import { LinkOut } from '@interledger/docs-design-system'
+import { Tabs, TabItem, LinkButton, Badge } from '@astrojs/starlight/components'
+import Begin from '/src/content/docs/partials/_before-you-begin.mdx'
+import Ts from '/src/content/docs/partials/_ts-init-config.mdx'
+import TsButton from '/src/content/docs/partials/sdk/_ts-button.mdx'
+import RustButton from '/src/content/docs/partials/sdk/_rust-button.mdx'
+import PhpButton from '/src/content/docs/partials/sdk/_php-button.mdx'
+import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
+import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
+import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
+
+The [Grant Request API](/apis/auth-server/operations/post-request) lets you request a grant for incoming payment, outgoing payment, and quote resources.
+
+Before your client can call most of the Open Payments APIs, it must receive a grant from the appropriate authorization server.
+
+The code snippets below let an authenticated client request a grant for an incoming payment. The request to the authorization server must indicate the `incoming-payment` and the actions the client wants to take at the resource server.
+
+## Before you begin
+
+<Begin />
+
+## Request an incoming payment grant
+
+<Badge text="Authenticated client required" variant="note" />
+
+<Tabs syncKey="langs">
+<TabItem label='TypeScript/NodeJS' icon='node'>
+<TsButton />
+
+<details>
+  <summary>Initial configuration</summary>
+  <Ts />
+</details>
+
+```ts wrap
+// Import dependencies
+import {
+  createAuthenticatedClient,
+  isFinalizedGrantWithAccessToken
+} from '@interledger/open-payments'
+
+// Initialize client
+const client = await createAuthenticatedClient({
+  walletAddressUrl: CLIENT_WALLET_ADDRESS,
+  privateKey: PRIVATE_KEY_PATH,
+  keyId: KEY_ID
+})
+
+// Get wallet address information
+const walletAddress = await client.walletAddress.get({
+  url: WALLET_ADDRESS
+})
+
+// Request incoming payment grant
+const grant = await client.grant.request(
+  {
+    url: walletAddress.authServer
+  },
+  {
+    access_token: {
+      access: [
+        {
+          type: 'incoming-payment',
+          actions: ['list', 'read', 'read-all', 'complete', 'create']
+        }
+      ]
+    }
+  }
+)
+
+// Check grant state
+if (!isFinalizedGrantWithAccessToken(grant)) {
+  throw new Error('Expected finalized grant')
+}
+
+// Output
+console.log('INCOMING_PAYMENT_ACCESS_TOKEN =', grant.access_token.value)
+console.log(
+  'INCOMING_PAYMENT_ACCESS_TOKEN_MANAGE_URL = ',
+  grant.access_token.manage
+)
+```
+
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/grant/grant-incoming-payment.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/grant/grant-incoming-payment.js'>View full JS source</LinkOut>
+
+</TabItem>
+<TabItem label="Rust" icon='seti:rust'>
+<RustButton />
+
+```rust wrap
+// Import dependencies
+use open_payments::client::api::UnauthenticatedResources;
+use open_payments::client::AuthenticatedResources;
+use open_payments::snippets::utils::{create_authenticated_client, get_env_var, load_env};
+use open_payments::types::auth::{
+    AccessItem, AccessTokenRequest, GrantRequest, GrantResponse, IncomingPaymentAction,
+};
+
+// Initialize client
+// Authenticated client can be also used for unauthenticated resources
+let client = create_authenticated_client()?;
+
+// Get wallet address information
+let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
+let wallet_address = client.wallet_address().get(&wallet_address_url).await?;
+
+//Request incoming payment grant
+let grant_request = GrantRequest::new(
+    AccessTokenRequest {
+        access: vec![AccessItem::IncomingPayment {
+            actions: vec![
+                IncomingPaymentAction::Create,
+                IncomingPaymentAction::Read,
+                IncomingPaymentAction::ReadAll,
+                IncomingPaymentAction::List,
+                IncomingPaymentAction::Complete,
+            ],
+            identifier: None,
+        }],
+    },
+    None,
+);
+
+println!(
+    "Grant request JSON: {}",
+    serde_json::to_string_pretty(&grant_request)?
+);
+
+let response = client
+    .grant()
+    .request(&wallet_address.auth_server, &grant_request)
+    .await?;
+
+// Output
+match response {
+  GrantResponse::WithToken { access_token, .. } => {
+      println!("Received access token: {:#?}", access_token.value);
+      println!(
+          "Received access token manage URL: {:#?}",
+          access_token.manage
+      );
+  }
+  GrantResponse::WithInteraction { .. } => {
+      unreachable!("Interaction not required for incoming payments");
+  }
+}
+
+```
+
+<LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/grant/grant-incoming-payment.rs">
+  View full source
+</LinkOut>
+
+</TabItem>
+<TabItem label='PHP' icon='seti:php'>
+<PhpButton />
+
+```php wrap
+// Import dependencies
+use OpenPayments\AuthClient;
+use OpenPayments\Config\Config;
+
+// Initialize client
+$config = new Config(
+    $WALLET_ADDRESS,
+    $PRIVATE_KEY,
+    $KEY_ID
+);
+$opClient = new AuthClient($config);
+
+// Get wallet address information
+$wallet = $opClient->walletAddress()->get([
+    'url' => $config->getWalletAddressUrl()
+]);
+
+// Request incoming payment grant
+$grant = $opClient->grant()->request(
+    [
+        'url' => $wallet->authServer
+    ],
+    [
+        'access_token' => [
+            'access' => [
+                [
+                    'type' => 'incoming-payment',
+                    'actions' => ['read', 'complete', 'create', 'list']
+                ]
+            ]
+        ]
+    ]
+);
+
+// Check grant state
+if (!$grant instanceof \OpenPayments\Models\Grant) {
+    throw new \Error('Expected non-interactive grant');
+}
+
+// Output
+echo 'INCOMING_PAYMENT_GRANT: ' . $grant->access_token->value . PHP_EOL;
+echo "INCOMING_PAYMENT_ACCESS_TOKEN_MANAGE_URL = " . $grant->access_token->manage . PHP_EOL;
+echo 'GRANT OBJECT: ' . PHP_EOL . print_r($grant, true);
+
+```
+
+<LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/Grant/GrantIncomingPayment.php'>View full source</LinkOut>
+</TabItem>
+
+<TabItem label="Go" icon='seti:go'>
+<GoButton />
+
+```go wrap
+package main
+
+// Import dependencies
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+
+	op "github.com/interledger/open-payments-go"
+	as "github.com/interledger/open-payments-go/generated/authserver"
+)
+
+func main() {
+	// Initialize client
+	client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
+	if err != nil {
+		log.Fatalf("Error creating authenticated client: %v\n", err)
+	}
+
+	// Get wallet address information
+	walletAddress, err := client.WalletAddress.Get(context.TODO(), op.WalletAddressGetParams{
+		URL: WALLET_ADDRESS_URL,
+	})
+	if err != nil {
+		log.Fatalf("Error fetching wallet address: %v\n", err)
+	}
+
+	// Request incoming payment grant
+	incomingAccess := as.AccessIncoming{
+		Type: as.IncomingPayment,
+		Actions: []as.AccessIncomingActions{
+			as.AccessIncomingActionsCreate,
+			as.AccessIncomingActionsRead,
+			as.AccessIncomingActionsList,
+			as.AccessIncomingActionsComplete,
+		},
+	}
+	accessItem := as.AccessItem{}
+	if err := accessItem.FromAccessIncoming(incomingAccess); err != nil {
+		log.Fatalf("Error creating AccessItem: %v\n", err)
+	}
+	accessToken := struct {
+		Access as.Access `json:"access"`
+	}{
+		Access: []as.AccessItem{accessItem},
+	}
+
+	grant, err := client.Grant.Request(context.TODO(), op.GrantRequestParams{
+		URL:         *walletAddress.AuthServer,
+		RequestBody: as.GrantRequestWithAccessToken{AccessToken: accessToken},
+	})
+	if err != nil {
+		log.Fatalf("Error requesting grant: %v\n", err)
+	}
+
+	// Check grant state
+	if grant.IsInteractive() {
+		log.Fatalf("Expected non-interactive grant")
+	}
+
+	// Output
+	grantJSON, err := json.MarshalIndent(grant, "", "  ")
+	if err != nil {
+		log.Fatalf("Error marshaling grant: %v\n", err)
+	}
+	fmt.Println("GRANT:", string(grantJSON))
+  fmt.Println("INCOMING_PAYMENT_ACCESS_TOKEN =", grant.AccessToken.Value)
+	fmt.Println(
+		"INCOMING_PAYMENT_ACCESS_TOKEN_MANAGE_URL =",
+		grant.AccessToken.Manage,
+	)
+}
+
+```
+
+</TabItem>
+<TabItem label='Java' icon='seti:java'>
+<JavaButton />
+
+```java wrap
+// Import dependencies
+import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+import org.interledger.openpayments.IOpenPaymentsClient;
+import org.interledger.openpayments.model.grant.AccessAction;
+
+// Initialize client
+var client = OpenPaymentsHttpClient.defaultClient(
+"WalletAddress",
+"PrivateKeyPEM",
+"KeyId"
+);
+
+// Get wallet address information
+var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/customer");
+
+// Request incoming payment grant (default):
+var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
+
+// Request incoming payment grant (specifying actions):
+var grantRequestWithActions = client.auth().grant().incomingPayment(receiverWallet, AccessAction.read, AccessAction.complete, AccessAction.create);
+
+// Output
+log.info("INCOMING_PAYMENT_GRANT: {}", grantRequest);
+
+```
+
+</TabItem>
+<TabItem label='.NET' icon='seti:c-sharp'>
+<NetButton />
+
+```csharp wrap
+// Import dependencies
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+using OpenPayments.Sdk.Clients;
+using OpenPayments.Sdk.Extensions;
+using OpenPayments.Sdk.Generated.Auth;
+using OpenPayments.Sdk.HttpSignatureUtils;
+
+// Initialize client
+var client = new ServiceCollection()
+    .UseOpenPayments(opts =>
+    {
+        opts.UseAuthenticatedClient = true;
+        opts.KeyId = CLIENT_ID;
+        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
+        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
+    })
+    .BuildServiceProvider()
+    .GetRequiredService<IAuthenticatedClient>();
+
+// Get wallet address information
+var walletAddress = await client.GetWalletAddressAsync(WALLET_ADDRESS);
+
+// Request incoming payment grant
+var grant = await client.RequestGrantAsync(
+    new RequestArgs { Url = walletAddress.AuthServer },
+    new GrantCreateBody
+    {
+        AccessToken = new AccessToken
+        {
+            Access =
+            [
+                new IncomingAccess
+                {
+                    Actions =
+                    [
+                        Actions.List,
+                        Actions.Read,
+                        Actions.ReadAll,
+                        Actions.Complete,
+                        Actions.Create,
+                    ],
+                },
+            ],
+        },
+    }
+);
+
+// Check grant state
+if (grant.Interact != null) throw new Exception("Expected non-interactive grant");
+
+// Output
+Console.WriteLine(JsonConvert.SerializeObject(grant, Formatting.Indented));
+```
+
+<LinkOut href="https://github.com/interledger/open-payments-dotnet/blob/main/OpenPayments.Snippets/Services/Authenticated/IncomingPaymentService.cs#L17-L38">
+  View full source
+</LinkOut>
+</TabItem>
+</Tabs>
+
+## References
+
+- [API specification](/apis/auth-server/operations/post-request)
+- [Grant negotiation and authorization](/identity/grants)

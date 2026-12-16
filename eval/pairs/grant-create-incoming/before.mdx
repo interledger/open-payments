@@ -1,0 +1,209 @@
+---
+title: Create an incoming payment grant request
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import { CodeBlock, LinkOut, Tooltip } from '@interledger/docs-design-system'
+import { Tabs, TabItem, LinkButton } from '@astrojs/starlight/components'
+import ChunkedSnippet from '/src/components/ChunkedSnippet.astro'
+import Begin from '/src/partials/before-you-begin.mdx'
+import Ts from '/src/partials/ts-init-config.mdx'
+import TsImport from '/src/partials/ts-import-initialize.mdx'
+import PhpImport from '/src/partials/php-import-initialize.mdx'
+
+Before a client can call most of the Open Payments APIs, it must receive a grant from the appropriate authorization server.
+
+The snippets below enable a client to request a grant for an incoming payment. The request to the authorization server must indicate the `incoming-payment` and the actions the client wants to take at the resource server.
+
+## Before you begin
+
+<Begin />
+
+## Request an incoming payment grant
+
+<Tabs syncKey="langs">
+<TabItem label='TypeScript/JavaScript' icon='seti:javascript'>
+<LinkButton href="https://github.com/interledger/open-payments-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+
+<details>
+  <summary>Initial configuration</summary>
+  <Ts />
+</details>
+
+<TsImport />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.ts" l="node" chunk="3" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.ts" l="node" chunk="4" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.ts" l="node" chunk="5" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.ts" l="node" chunk="6" />
+
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/grant/grant-incoming-payment.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/grant/grant-incoming-payment.js'>View full JS source</LinkOut>
+
+</TabItem>
+<TabItem label="Rust" icon='seti:rust'>
+<LinkButton href="https://github.com/interledger/open-payments-rust/tree/main/src/snippets#readme" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+
+<ChunkedSnippet source="grant/grant-incoming-payment.rs" l="rust" chunk="1" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.rs" l="rust" chunk="2" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.rs" l="rust" chunk="3" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.rs" l="rust" chunk="4" />
+
+<ChunkedSnippet source="grant/grant-incoming-payment.rs" l="rust" chunk="5" />
+
+<p>
+  <LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/grant/grant-incoming-payment.rs">
+    View full Rust source
+  </LinkOut>
+</p>
+
+</TabItem>
+<TabItem label="PHP" icon='seti:php'>
+<LinkButton href="https://github.com/interledger/open-payments-php-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+
+<PhpImport />
+
+<ChunkedSnippet
+  source="https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Grant/GrantIncomingPayment.php"
+  chunk="3"
+/>
+
+<ChunkedSnippet
+  source="https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Grant/GrantIncomingPayment.php"
+  chunk="4"
+/>
+<ChunkedSnippet
+  source="https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Grant/GrantIncomingPayment.php"
+  chunk="5"
+/>
+<ChunkedSnippet
+  source="https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Grant/GrantIncomingPayment.php"
+  chunk="6"
+/>
+
+<p><LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/Grant/GrantIncomingPayment.php'>View full source</LinkOut></p>
+</TabItem>
+
+<TabItem label="Go" icon='seti:go'>
+<LinkButton href="https://github.com/interledger/open-payments-go/blob/main/README.md" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+
+	op "github.com/interledger/open-payments-go"
+	as "github.com/interledger/open-payments-go/generated/authserver"
+)
+
+func main() {
+	// Initialize Open Payments client
+	client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
+	if err != nil {
+		log.Fatalf("Error creating authenticated client: %v\n", err)
+	}
+
+	// Get wallet address information
+	walletAddress, err := client.WalletAddress.Get(context.TODO(), op.WalletAddressGetParams{
+		URL: WALLET_ADDRESS_URL,
+	})
+	if err != nil {
+		log.Fatalf("Error fetching wallet address: %v\n", err)
+	}
+
+	// Request incoming payment grant
+	incomingAccess := as.AccessIncoming{
+		Type: as.IncomingPayment,
+		Actions: []as.AccessIncomingActions{
+			as.AccessIncomingActionsCreate,
+			as.AccessIncomingActionsRead,
+			as.AccessIncomingActionsList,
+			as.AccessIncomingActionsComplete,
+		},
+	}
+	accessItem := as.AccessItem{}
+	if err := accessItem.FromAccessIncoming(incomingAccess); err != nil {
+		log.Fatalf("Error creating AccessItem: %v\n", err)
+	}
+	accessToken := struct {
+		Access as.Access `json:"access"`
+	}{
+		Access: []as.AccessItem{accessItem},
+	}
+
+	grant, err := client.Grant.Request(context.TODO(), op.GrantRequestParams{
+		URL:         *walletAddress.AuthServer,
+		RequestBody: as.GrantRequestWithAccessToken{AccessToken: accessToken},
+	})
+	if err != nil {
+		log.Fatalf("Error requesting grant: %v\n", err)
+	}
+
+	// Check grant state
+	if grant.IsInteractive() {
+		log.Fatalf("Expected non-interactive grant")
+	}
+
+	// Output
+	grantJSON, err := json.MarshalIndent(grant, "", "  ")
+	if err != nil {
+		log.Fatalf("Error marshaling grant: %v\n", err)
+	}
+	fmt.Println("GRANT:", string(grantJSON))
+  fmt.Println("INCOMING_PAYMENT_ACCESS_TOKEN =", grant.AccessToken.Value)
+	fmt.Println(
+		"INCOMING_PAYMENT_ACCESS_TOKEN_MANAGE_URL =",
+		grant.AccessToken.Manage,
+	)
+}
+```
+
+</TabItem>
+<TabItem label='Java' icon='seti:java'>
+<LinkButton href="https://github.com/interledger/open-payments-java?tab=readme-ov-file#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+
+    ```java wrap
+    // 1. Import:
+    import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+    import org.interledger.openpayments.IOpenPaymentsClient;
+    import org.interledger.openpayments.model.grant.AccessAction;
+
+    // 2. Client instance using HTTP:
+    var client = OpenPaymentsHttpClient.defaultClient(
+    "WalletAddress",
+    "PrivateKeyPEM",
+    "KeyId"
+    );
+
+    // 3. Retrieve the wallet
+    var receiverWallet = client.getWalletAddress("https://cloudninebank.example.com/customer");
+
+    // 4.1. Grant for incoming payment (default):
+    var grantRequest = this.client.createGrantIncomingPayment(receiverWallet);
+
+    // 4.2. Grant for incoming payment (specifying actions):
+    var grantRequest = this.client.createGrantIncomingPayment(receiverWallet, AccessAction.read, AccessAction.complete, AccessAction.create);
+
+    // 5. Logging:
+    log.info("INCOMING_PAYMENT_GRANT: {}", grantRequest);
+    ```
+
+</TabItem>
+</Tabs>
+
+## References
+
+- [API specification](/apis/auth-server/operations/post-request)
+- [Grant negotiation and authorization](/identity/grants)

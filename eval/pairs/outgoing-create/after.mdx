@@ -1,0 +1,380 @@
+---
+title: Create an outgoing payment
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import { LinkOut } from '@interledger/docs-design-system'
+import { Tabs, TabItem, LinkButton, Badge } from '@astrojs/starlight/components'
+import Begin from '/src/content/docs/partials/_before-you-begin.mdx'
+import Ts from '/src/content/docs/partials/_ts-init-config.mdx'
+import TsButton from '/src/content/docs/partials/sdk/_ts-button.mdx'
+import RustButton from '/src/content/docs/partials/sdk/_rust-button.mdx'
+import PhpButton from '/src/content/docs/partials/sdk/_php-button.mdx'
+import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
+import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
+import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
+
+The [Create an Outgoing Payment API](/apis/resource-server/operations/create-outgoing-payment) lets you request the creation of an outgoing payment resource.
+
+A client can create an outgoing payment resource against the sender's wallet address after:
+
+- A quote is accepted AND
+- The client obtains the requisite grant from the sender's account servicing entity
+
+The code snippets below let an authorized client request an outgoing payment resource be created against the sender's wallet address. The amount of the outgoing payment is based on the amounts in the associated quote.
+
+## Before you begin
+
+<Begin />
+
+## Create an outgoing payment resource
+
+<Badge text="Authenticated client required" variant="note" />
+
+<Tabs syncKey="langs">
+<TabItem label='TypeScript/NodeJS' icon='node'>
+<TsButton />
+
+<details>
+  <summary>Initial configuration</summary>
+  <Ts />
+</details>
+
+```ts wrap
+// Import dependencies
+import { createAuthenticatedClient } from '@interledger/open-payments'
+
+// Initialize client
+const client = await createAuthenticatedClient({
+  walletAddressUrl: CLIENT_WALLET_ADDRESS,
+  privateKey: PRIVATE_KEY_PATH,
+  keyId: KEY_ID
+})
+
+// Get wallet address information
+const walletAddress = await client.walletAddress.get({
+  url: WALLET_ADDRESS
+})
+
+// Create outgoing payment
+const outgoingPayment = await client.outgoingPayment.create(
+  {
+    url: walletAddress.resourceServer,
+    accessToken: OUTGOING_PAYMENT_ACCESS_TOKEN
+  },
+  {
+    walletAddress: WALLET_ADDRESS,
+    quoteId: QUOTE_URL
+  }
+)
+
+// Output
+console.log('OUTGOING_PAYMENT_URL = ', outgoingPayment.id)
+```
+
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/outgoing-payment/outgoing-payment-create.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/outgoing-payment/outgoing-payment-create.js'>View full JS source</LinkOut>
+
+</TabItem>
+<TabItem label="Rust" icon='seti:rust'>
+<RustButton />
+
+```rust wrap
+// Import dependencies
+use open_payments::client::api::AuthenticatedResources;
+use open_payments::client::utils::get_resource_server_url;
+use open_payments::snippets::utils::{create_authenticated_client, get_env_var, load_env};
+use open_payments::types::OutgoingPaymentRequest;
+
+// Initialize client
+let client = create_authenticated_client()?;
+
+// Prepare outgoing payment request
+let access_token = get_env_var("OUTGOING_PAYMENT_ACCESS_TOKEN")?;
+let quote_url = get_env_var("QUOTE_URL")?;
+let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
+let resource_server_url = get_resource_server_url(&wallet_address_url)?;
+
+let request = OutgoingPaymentRequest::FromQuote {
+    wallet_address: wallet_address_url,
+    quote_id: quote_url,
+    metadata: None,
+};
+
+// Create outgoing payment
+println!(
+    "Outgoing payment create request JSON: {}",
+    serde_json::to_string_pretty(&request)?
+);
+
+let payment = client
+    .outgoing_payments()
+    .create(&resource_server_url, &request, Some(&access_token))
+    .await?;
+
+// Output
+println!("Created outgoing payment: {payment:#?}");
+
+```
+
+<LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/outgoing-payment/outgoing-payment-create.rs">
+  View full source
+</LinkOut>
+
+</TabItem>
+<TabItem label='PHP' icon='seti:php'>
+<PhpButton />
+
+#### With quote
+
+```php wrap
+// Import dependencies
+use OpenPayments\AuthClient;
+use OpenPayments\Config\Config;
+
+// Initialize client
+$config = new Config(
+    $WALLET_ADDRESS,
+    $PRIVATE_KEY,
+    $KEY_ID
+);
+$opClient = new AuthClient($config);
+
+// Create outgoing payment without amount
+$newOutgoingPayment = $opClient->outgoingPayment()->create(
+    [
+        'url' => $wallet->resourceServer,
+        'access_token' => $OUTGOING_PAYMENT_GRANT_ACCESS_TOKEN
+    ],
+    [
+        'walletAddress' => $config->getWalletAddressUrl(),
+        'quoteId' => $QUOTE_URL,
+        'metadata' => [
+            'description' => 'Test outgoing payment',
+            'reference' => '1234567890',
+            'invoiceId' => '1234567890',
+            'customData' => [
+                'key1' => 'value1',
+                'key2' => 'value2'
+            ]
+        ],
+    ]
+);
+
+// Output
+echo 'OUTGOING_PAYMENT_URL: '.$newOutgoingPayment->id . PHP_EOL;
+echo 'OUTGOING_PAYMENT OBJECT: ' . PHP_EOL . print_r($newOutgoingPayment, true) . PHP_EOL;
+
+```
+
+<LinkOut href="https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/OutgoingPayment/OutgoingPaymentCreate.php">
+  View full source with quote
+</LinkOut>
+
+#### With incoming payment
+
+```php wrap
+// Import dependencies
+use OpenPayments\AuthClient;
+use OpenPayments\Config\Config;
+
+// Initialize client
+$config = new Config(
+    $WALLET_ADDRESS,
+    $PRIVATE_KEY,
+    $KEY_ID
+);
+$opClient = new AuthClient($config);
+
+// Create outgoing payment with amount
+$newOutgoingPayment = $opClient->outgoingPayment()->create(
+    [
+        'url' => $wallet->resourceServer,
+        'access_token' => $OUTGOING_PAYMENT_GRANT_ACCESS_TOKEN
+    ],
+    [
+        'walletAddress' => $config->getWalletAddressUrl(),
+        'incomingPayment' => $INCOMING_PAYMENT_URL,
+        'debitAmount' => [
+            'value' => '9',
+            'assetCode' => 'USD',
+            'assetScale' => 2
+        ],
+        'metadata' => [
+            'description' => 'Test outgoing payment',
+            'reference' => '1234567890',
+            'invoiceId' => '1234567890',
+            'customData' => [
+                'key1' => 'value1',
+                'key2' => 'value2'
+            ]
+        ],
+    ]
+);
+
+// Output
+echo 'OUTGOING_PAYMENT_URL: '.$newOutgoingPayment->id . PHP_EOL;
+echo 'OUTGOING_PAYMENT OBJECT: ' . PHP_EOL . print_r($newOutgoingPayment, true) . PHP_EOL;
+```
+
+<LinkOut href="https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/OutgoingPayment/OutgoingPaymentCreateAmount.php">
+  View full source with incoming payment
+</LinkOut>
+
+</TabItem>
+
+<TabItem label="Go" icon='seti:go'>
+<GoButton />
+
+```go wrap
+package main
+
+// Import dependencies
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+
+  op "github.com/interledger/open-payments-go"
+  rs "github.com/interledger/open-payments-go/generated/resourceserver"
+
+)
+
+func main() {
+  // Initialize client
+  client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
+  if err != nil {
+    log.Fatalf("Error creating authenticated client: %v\n", err)
+  }
+
+  // Create outgoing payment
+  var payload rs.CreateOutgoingPaymentRequest
+  if err := payload.FromCreateOutgoingPaymentWithQuote(rs.CreateOutgoingPaymentWithQuote{
+    WalletAddressSchema: WALLET_ADDRESS_URL,
+    QuoteId:             QUOTE_URL,
+  }); err != nil {
+    log.Fatalf("Error creating payload: %v\n", err)
+  }
+
+  outgoingPayment, err := client.OutgoingPayment.Create(context.TODO(), op.OutgoingPaymentCreateParams{
+    BaseURL:     RESOURCE_SERVER_URL,
+    AccessToken: OUTGOING_PAYMENT_ACCESS_TOKEN,
+    Payload:     payload,
+  })
+  if err != nil {
+    log.Fatalf("Error creating outgoing payment: %v\n", err)
+  }
+
+  // Output
+  outgoingPaymentJSON, err := json.MarshalIndent(outgoingPayment, "", "  ")
+  if err != nil {
+    log.Fatalf("Error marshaling outgoing payment: %v\n", err)
+  }
+  fmt.Println("OUTGOING PAYMENT:", string(outgoingPaymentJSON))
+  fmt.Println("OUTGOING_PAYMENT_URL:", *outgoingPayment.Id)
+}
+```
+
+</TabItem>
+<TabItem label='Java' icon='seti:java'>
+<JavaButton />
+
+```java wrap
+// Import dependencies
+import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+import org.interledger.openpayments.IOpenPaymentsClient;
+
+// Initialize client
+var client = OpenPaymentsHttpClient.defaultClient(
+"WalletAddress",
+"PrivateKeyPEM",
+"KeyId"
+);
+
+// Get wallet address information
+var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/merchant");
+var senderWallet = client.walletAddress().get("https://cloudninebank.example.com/customer");
+
+// Create incoming payment
+var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
+var incomingPayment = client.payment().createIncoming(receiverWallet, grantRequest, BigDecimal.valueOf(11.25));
+
+// Create quote
+var quoteRequest = client.auth().grant().quote(senderWallet);
+var quote = client.quote().create(quoteRequest.getAccess().getToken(), senderWallet, incomingPayment, Optional.empty(), Optional.empty());
+
+// Create outgoing payment from quote
+var urlToOpen = "https://example.com/redirect?paymentId=1234";
+
+var opContinueInteract = client.auth().grant().continuation(
+senderWallet,
+quote.getDebitAmount(),
+URI.create(urlToOpen),
+"test"
+);
+
+// USER APPROVES REQUEST
+
+// Grant: Finalize/Continue
+var finalized = client.auth().grant().finalize(opContinueInteract, "Reference from USER interaction.");
+
+// Outgoing payment
+var outgoingPayment = client.payment().createOutgoing(finalized, senderWallet, quote);
+
+// Output
+log.info("OUTGOING_PAYMENT: {}", outgoingPayment);
+```
+
+</TabItem>
+<TabItem label='.NET' icon='seti:c-sharp'>
+<NetButton />
+
+```csharp wrap
+// Import dependencies
+using Microsoft.Extensions.DependencyInjection;
+using OpenPayments.Sdk.Clients;
+using OpenPayments.Sdk.Extensions;
+using OpenPayments.Sdk.Generated.Resource;
+using OpenPayments.Sdk.HttpSignatureUtils;
+
+// Initialize client
+var client = new ServiceCollection()
+    .UseOpenPayments(opts =>
+    {
+        opts.UseAuthenticatedClient = true;
+        opts.KeyId = CLIENT_ID;
+        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
+        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
+    })
+    .BuildServiceProvider()
+    .GetRequiredService<IAuthenticatedClient>();
+
+// Get wallet address information
+var walletAddress = await client.GetWalletAddressAsync(WALLET_ADDRESS);
+
+// Create outgoing payment
+var outgoingPayment = await client.CreateOutgoingPaymentAsync(
+    new AuthRequestArgs
+    {
+        Url = walletAddress.ResourceServer,
+        AccessToken = OUTGOING_PAYMENT_ACCESS_TOKEN,
+    },
+    new OutgoingPaymentBody { WalletAddress = walletAddress.Id, QuoteId = new Uri(QUOTE_URL) }
+);
+
+// Output
+Console.WriteLine($"OUTGOING_PAYMENT_URL: {outgoingPayment.Id}");
+```
+
+<LinkOut href="https://github.com/interledger/open-payments-dotnet/blob/main/OpenPayments.Snippets/Services/Authenticated/OutgoingPaymentService.cs#L67-L100">
+  View full source
+</LinkOut>
+</TabItem>
+</Tabs>
+
+## References
+
+- [API specification](/apis/resource-server/operations/create-outgoing-payment)

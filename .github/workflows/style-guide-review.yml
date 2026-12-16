@@ -1,0 +1,51 @@
+name: Docs style guide review
+
+# Trigger: maintainer manually adds the 'docs-review' label to a PR.
+# This gate ensures the action never runs on untrusted PRs automatically.
+on:
+  pull_request:
+    types: [labeled]
+
+# Minimum permissions: read the repo, write PR comments. Nothing else.
+permissions:
+  contents: read
+  pull-requests: write
+
+# Prevent duplicate runs if the label is added more than once.
+concurrency:
+  group: style-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  style-review:
+    # Only run when the label added is specifically 'docs-review'.
+    if: github.event.label.name == 'docs-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Review changed docs against style guide
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: "--max-turns 5 --model claude-sonnet-4-6"
+          prompt: |
+            You are a docs style reviewer for the Open Payments documentation site (openpayments.dev).
+
+            Step 1: Read the style guide at `.claude/skills/style-guide-review/SKILL.md`. That file contains all the rules you must enforce.
+
+            Step 2: Get the list of files changed in this pull request. Only review files that end in `.mdx` and are under `docs/src/content/docs/`. Skip everything else (images, config files, snippets, non-docs MDX).
+
+            Step 3: For each changed MDX file, read the file and check it against the rules in the style guide skill.
+
+            Step 4: Post your findings as a single PR review using the GitHub review API. Use COMMENT mode (not REQUEST_CHANGES or APPROVE) — writers decide what to act on. For each finding, post an inline comment at the relevant line with:
+            - Which rule was violated
+            - The suggested replacement text, ready to copy-paste
+
+            If you find nothing to flag, post a single top-level review comment that says "Style guide check passed — no issues found."
+
+            You are suggesting changes only. Do not modify any files. Do not approve or request changes on the PR.
