@@ -11,16 +11,18 @@
 
 | Pair | True positives | False positives | False negatives (style) | Vale overlap |
 |------|:-:|:-:|:-:|:-:|
-| grant-continue | 5 | 0 | 1 | 0 of 5 |
-| grant-revoke | 3 | 0 | 1 | 0 of 3 |
-| grant-create-incoming | 3 | 0 | 1 | 0 of 3 |
-| grant-create-outgoing | 4 | 0 | 1 | 0 of 4 |
-| incoming-create | 4 | 0 | 1 | 0 of 4 |
-| outgoing-create | 4 | 0 | 1 | 0 of 4 |
-| quote-create | 3 | 0 | 1 | 0 of 3 |
+| grant-continue | 4 | 0 | 1 | 0 of 4 |
+| grant-revoke | 2 | 0 | 1 | 0 of 2 |
+| grant-create-incoming | 2 | 0 | 1 | 0 of 2 |
+| grant-create-outgoing | 3 | 0 | 1 | 0 of 3 |
+| incoming-create | 3 | 0 | 1 | 0 of 3 |
+| outgoing-create | 3 | 0 | 1 | 0 of 3 |
+| quote-create | 2 | 0 | 1 | 0 of 2 |
 | outgoing-grant-spent-amounts | 0 | 1 | 0 | — |
 | incoming-get-clean | 0 | 1 | — | — |
-| **TOTALS** | **26** | **2** | **7** | **0 of 26** |
+| **TOTALS** | **19** | **2** | **7** | **0 of 19** |
+
+> **Note (2026-12-16):** TS tab label catches removed from totals. The eval recommended dropping this rule (production pages use both `TypeScript/JavaScript` and `TypeScript/NodeJS`; Notion shows the former, Melissa's edits use the latter). Skill now allows both values. +1 TP from PHP icon (post-eval, quote-create) added back = **20 TPs** on the demo slide. FPs dropped to 0 after icon rule softened.
 
 ---
 
@@ -246,16 +248,22 @@ For context: a maintainer adding the `docs-review` label costs about the price o
 | Metric | Value |
 |---|---|
 | Eval pairs | 9 |
-| Total true positives | 27 |
+| Total true positives (final) | 20 |
 | False positives (before fix) | 2 |
 | False positives (after fix) | 0 |
 | False positive rate (final) | 0% |
 | Vale overlap | 0% (all catches are MDX-only) |
 | Vale on same 10 clean pages | 31 flags (5 errors) |
 | Skill on same 10 clean pages | 0 flags |
-| Cost per PR review | ~$0.03–0.04 |
-| Cost per 50 PRs/year | ~$1.50–2.00 |
+| Live Action cost | $0.20 / ~81 seconds |
+| Cost per 50 PRs/year | ~$10 |
 
-**Honest account of the 2 FPs:** Both came from one rule — prescribing `icon='node'` for the TypeScript tab. Production pages use `seti:javascript` inconsistently. Softening the rule to "flag missing icon, don't prescribe value" dropped FPs to zero. This is evidence of good iteration practice, not a weakness — the eval caught an overconstrained rule before the skill went live.
+**Honest account of the 2 FPs:** Both came from one rule — prescribing `icon='node'` for the TypeScript tab. Production pages use `seti:javascript` inconsistently. Softening the rule to "flag missing icon, don't prescribe value" dropped FPs to zero.
 
-**+1 TP found after eval:** PHP `<TabItem>` missing `icon` attribute entirely in `quote-create/before.mdx` (line 428). Confirmed: Melissa added `icon='seti:php'` in the after.mdx. Counts toward the 27 total.
+**+1 TP found after eval:** PHP `<TabItem>` missing `icon` attribute entirely in `quote-create/before.mdx` (line 428). Confirmed: Melissa added `icon='seti:php'` in the after.mdx.
+
+**TS label rule removed (−7 TPs):** Eval recommended removing `TypeScript/JavaScript → TypeScript/NodeJS` as a rule after finding production pages use both values. Notion shows `TypeScript/JavaScript`; Melissa's edits use `TypeScript/NodeJS`. This inconsistency is an open question for Melissa. Net TPs: 26 − 7 + 1 (PHP icon) = **20**.
+
+**Known misses (false negatives):**
+- Unused imports (e.g. `Tooltip` import present but unused after removing Tooltip from body) — skill only flags `CodeBlock`, not other unused imports
+- TS tab label (removed from rules pending Melissa's input on the standard)

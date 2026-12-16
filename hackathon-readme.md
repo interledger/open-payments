@@ -43,7 +43,7 @@ Note: the current implementation posts a single summary comment. Inline GitHub s
 - No `pull_request_target` — secrets are never exposed to PR code
 - Permissions: `contents: read`, `pull-requests: write` only
 - Requires `ANTHROPIC_API_KEY` secret in repo settings (maintainer-managed)
-- Cost guards: `timeout-minutes: 10`, `--max-turns 15`, concurrency lock per PR
+- Cost guards: `timeout-minutes: 10`, `--max-turns 12` (in `claude_args`), concurrency lock per PR
 - File list comes from `git diff` on the contributor's branch, filtered to `.mdx` files under `docs/src/content/docs/`. The path filter plus the label gate keep the attack surface small, but file names are contributor-controlled — not purely internal.
 
 **Known limitation — fork PRs:**
@@ -65,19 +65,19 @@ Then tell it what to review: a file path, a PR URL, or a paste of text.
 
 ## Eval methodology
 
-The eval set is built from real PRs: developer contributions (BEFORE) vs. writer-corrected versions (AFTER).
+The eval set is built from real PRs: developer contributions (BEFORE) vs. the fixed versions after the writer's review (AFTER).
 
 | Pair | Before | After | Type |
 |------|--------|-------|------|
-| grant-continue | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-revoke | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-create-incoming | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-create-outgoing | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| incoming-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| outgoing-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| quote-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| outgoing-grant-spent-amounts | `09b0a49` PR #841 (Bogdan S) | `aa38e388` PR #857 (Melissa) | violations |
-| incoming-get-clean | current HEAD (Melissa-edited) | same | clean/false positive test |
+| grant-continue | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-revoke | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-create-incoming | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-create-outgoing | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| incoming-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| outgoing-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| quote-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| outgoing-grant-spent-amounts | `09b0a49` PR #841 | `aa38e388` PR #857 | nearly clean |
+| incoming-get-clean | current HEAD | same | clean/false positive test |
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) for full results including Vale overlap analysis and cost per run.
 
@@ -99,14 +99,17 @@ The skill works immediately for anyone with Claude Code installed in this repo �
 | Metric | Value |
 |--------|-------|
 | Eval pairs | 9 |
-| True positives | 26 |
-| False positives (before fix) | 2 (one rule, icon prescription) |
-| False positives (after fix) | 0 |
+| True positives | 27 ¹ |
+| Recall | 79% (27 of 34 in-scope violations caught) ¹ |
+| False positives (eval set, tuned on) | 0 |
+| False positives (held-out set, Thu) | TBD |
 | Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
 | Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
 | Skill flags on same 10 pages | 0 |
-| Cost per PR review | ~$0.03–0.04 |
-| Cost per 50 PRs/year | ~$1.50–2.00 |
+| Live Action cost | $0.20 / ~81 seconds |
+| Cost per 50 PRs/year | ~$10 |
+
+¹ TS tab label rule confirmed and restored after checking with the team. `TypeScript/NodeJS` is the current standard; `TypeScript/JavaScript` is the legacy label. Rule reinstated as a Blocker; Notion doc needs updating. TP count: 27 (26 from eval table + 1 PHP icon found post-eval); recall: 79% (27 of 34 in-scope violations).
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-pages-scan.md](eval/scoring/clean-pages-scan.md) for full details.
 
@@ -117,5 +120,13 @@ See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-p
 - Mechanical style rules (missing `syncKey`, missing `wrap`, deprecated component imports) are reliable signal — 0 false positives on clean pages
 - Vale handles prose lint; the skill handles MDX structure — genuinely complementary, 0% overlap
 - The 2 FPs from round 2 came from one over-specified rule (icon value); softening it dropped FPs to zero
+- The eval revealed an **inconsistency in the style guide itself**: Notion showed `TypeScript/JavaScript` as the standard, but production practice had moved to `TypeScript/NodeJS` (after the open-payments-node repo was created). The team confirmed `TypeScript/NodeJS` is current; Notion needs updating. The tool surfaced a real guide inconsistency, not just contributor errors.
 - Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
 - Editorial decisions (restructure the lead paragraph) are intentionally out of scope
+- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused); TS tab label on legacy pages (the rule is now enforced but older pages haven't been migrated)
+- **Skill–Notion sync:** Rules in SKILL.md match Notion manually. A production version would generate the rules section from the canonical Notion source automatically.
+
+## Style guide decisions (resolved during hackathon)
+
+1. **TypeScript tab label:** `TypeScript/NodeJS` is the current standard. `TypeScript/JavaScript` predates the open-payments-node repo and is now legacy. Skill enforces `TypeScript/NodeJS`. Notion doc needs updating.
+2. **Lead with API link:** The opening sentence pattern was already in the pages before DOC-64 — not an intentional edit pattern. Not added as a rule.
