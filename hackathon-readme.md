@@ -43,7 +43,7 @@ Note: the current implementation posts a single summary comment. Inline GitHub s
 - No `pull_request_target` — secrets are never exposed to PR code
 - Permissions: `contents: read`, `pull-requests: write` only
 - Requires `ANTHROPIC_API_KEY` secret in repo settings (maintainer-managed)
-- Cost guards: `timeout-minutes: 10`, `--max-turns 15`, concurrency lock per PR
+- Cost guards: `timeout-minutes: 10`, `--max-turns 12` (in `claude_args`), concurrency lock per PR
 - File list comes from `git diff` on the contributor's branch, filtered to `.mdx` files under `docs/src/content/docs/`. The path filter plus the label gate keep the attack surface small, but file names are contributor-controlled — not purely internal.
 
 **Known limitation — fork PRs:**
@@ -99,14 +99,14 @@ The skill works immediately for anyone with Claude Code installed in this repo �
 | Metric | Value |
 |--------|-------|
 | Eval pairs | 9 |
-| True positives | 26 |
+| True positives (final) | 20 |
 | False positives (before fix) | 2 (one rule, icon prescription) |
 | False positives (after fix) | 0 |
 | Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
 | Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
 | Skill flags on same 10 pages | 0 |
-| Cost per PR review | ~$0.03–0.04 |
-| Cost per 50 PRs/year | ~$1.50–2.00 |
+| Live Action cost | $0.20 / ~81 seconds |
+| Cost per 50 PRs/year | ~$10 |
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-pages-scan.md](eval/scoring/clean-pages-scan.md) for full details.
 
@@ -117,5 +117,13 @@ See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-p
 - Mechanical style rules (missing `syncKey`, missing `wrap`, deprecated component imports) are reliable signal — 0 false positives on clean pages
 - Vale handles prose lint; the skill handles MDX structure — genuinely complementary, 0% overlap
 - The 2 FPs from round 2 came from one over-specified rule (icon value); softening it dropped FPs to zero
+- The eval revealed an **inconsistency in the style guide itself**: Notion shows `TypeScript/JavaScript` as the standard tab label, but Melissa's edits consistently use `TypeScript/NodeJS`. The skill allows both pending Melissa's input. This is a real result — the tool surfaces guide inconsistencies, not just contributor errors.
 - Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
 - Editorial decisions (restructure the lead paragraph) are intentionally out of scope
+- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused); TS tab label (pending style guide decision)
+- **Skill–Notion sync:** Rules in SKILL.md match Notion manually. A production version would generate the rules section from the canonical Notion source automatically.
+
+## Open questions for Melissa
+
+1. **TypeScript tab label standard:** Notion shows `TypeScript/JavaScript`; your DOC-64 edits consistently changed to `TypeScript/NodeJS`. Which is the rule? The other should be updated to match.
+2. **Lead with API link:** Your edits restructured opening paragraphs to lead with a linked API name. Should this be a documented style rule?
