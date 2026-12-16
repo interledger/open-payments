@@ -69,15 +69,15 @@ The eval set is built from real PRs: developer contributions (BEFORE) vs. writer
 
 | Pair | Before | After | Type |
 |------|--------|-------|------|
-| grant-continue | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-revoke | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-create-incoming | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| grant-create-outgoing | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| incoming-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| outgoing-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| quote-create | `61650d01` PR #745 (koekiebox) | `55e1eed6` DOC-64 (Melissa) | violations |
-| outgoing-grant-spent-amounts | `09b0a49` PR #841 (Bogdan S) | `aa38e388` PR #857 (Melissa) | violations |
-| incoming-get-clean | current HEAD (Melissa-edited) | same | clean/false positive test |
+| grant-continue | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-revoke | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-create-incoming | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| grant-create-outgoing | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| incoming-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| outgoing-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| quote-create | `61650d01` PR #745 | `55e1eed6` DOC-64 | violations |
+| outgoing-grant-spent-amounts | `09b0a49` PR #841 | `aa38e388` PR #857 | nearly clean |
+| incoming-get-clean | current HEAD | same | clean/false positive test |
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) for full results including Vale overlap analysis and cost per run.
 
