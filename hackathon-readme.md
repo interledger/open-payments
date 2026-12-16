@@ -99,14 +99,17 @@ The skill works immediately for anyone with Claude Code installed in this repo �
 | Metric | Value |
 |--------|-------|
 | Eval pairs | 9 |
-| True positives (final) | 20 |
-| False positives (before fix) | 2 (one rule, icon prescription) |
-| False positives (after fix) | 0 |
+| True positives | 20 ¹ |
+| Recall | 74% (20 of 27 in-scope violations caught) ¹ |
+| False positives (eval set, tuned on) | 0 |
+| False positives (held-out set, Thu) | TBD |
 | Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
 | Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
 | Skill flags on same 10 pages | 0 |
 | Live Action cost | $0.20 / ~81 seconds |
 | Cost per 50 PRs/year | ~$10 |
+
+¹ TS tab label rule excluded from both TPs and denominator. Eval found production pages use both `TypeScript/JavaScript` and `TypeScript/NodeJS` — rule on hold pending Melissa's input. Original count before this exclusion: 26 TPs (79% recall).
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-pages-scan.md](eval/scoring/clean-pages-scan.md) for full details.
 
