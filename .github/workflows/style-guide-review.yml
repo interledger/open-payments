@@ -56,8 +56,8 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          claude_args: "--max-turns 15 --model claude-sonnet-4-6"
-          show_full_output: true
+          claude_args: "--model claude-sonnet-4-6"
+          max_turns: 15
           prompt: |
             /style-guide-review
 
