@@ -1,166 +1,88 @@
 ---
 title: Create a quote
-lastUpdated: 2026-11-25
 ---
 
-import { LinkOut } from '@interledger/docs-design-system'
-import { Tabs, TabItem, Badge } from '@astrojs/starlight/components'
-import Begin from '/src/content/docs/partials/_before-you-begin.mdx'
-import Ts from '/src/content/docs/partials/_ts-init-config.mdx'
-import TsButton from '/src/content/docs/partials/sdk/_ts-button.mdx'
-import RustButton from '/src/content/docs/partials/sdk/_rust-button.mdx'
-import PhpButton from '/src/content/docs/partials/sdk/_php-button.mdx'
-import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
-import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
-import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
-import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import { CodeBlock, LinkOut, Tooltip } from '@interledger/docs-design-system'
+import { Tabs, TabItem, LinkButton } from '@astrojs/starlight/components'
+import ChunkedSnippet from '/src/components/ChunkedSnippet.astro'
+import Begin from '/src/partials/before-you-begin.mdx'
+import Ts from '/src/partials/ts-init-config.mdx'
+import TsImport from '/src/partials/ts-import-initialize.mdx'
+import PhpImport from '/src/partials/php-import-initialize.mdx'
 
-The [Create Quote API](/apis/#tag/quote/POST/quotes) lets you request the creation of a quote resource against the sender's wallet address.
+A quote is a commitment from an account servicing entity to deliver a particular amount to a recipient when sending a particular amount from a sender. Once an authorized client obtains the requisite grant from the authorization server of the sender's <Tooltip content="Account servicing entity" client: load><span>ASE</span></Tooltip>, the client can create a quote resource against the sender's wallet address. The quote indicates how much it will cost the sender to proceed with the transaction.
 
-A quote is a commitment from a financial service provider to pay a particular amount from the sender's account or pay a particular amount into the recipient's account, depending on the quote type. A quote is only valid for a limited time.
-
-The code snippets below let an authorized client request a quote from an [incomingAmount](#create-a-quote-from-an-incoming-amount), with a [debit amount](#create-a-quote-with-a-debit-amount), or with a [receive amount](#create-a-quote-with-a-receive-amount). You can read more about these quote types on the [Resources](/concepts/resources/#quote) page.
+## Before you begin
 
 <Begin />
 
-## Create a quote from an incoming amount
+## Create a quote with an incomingAmount _(from incoming payment)_
 
-<Badge text="Authenticated client required" variant="note" />
-<br />
-Create this type of quote when the incoming payment resource already has a
-defined `incomingAmount`.
+This code snippet allows a client to create a quote with an `incomingAmount` when one is specified in the `INCOMING_PAYMENT_URL`.
 
 <Tabs syncKey="langs">
-<TabItem label='TypeScript/NodeJS' icon='seti:javascript'>
-<TsButton />
+<TabItem label='TypeScript/JavaScript' icon='seti:javascript'>
+<LinkButton href="https://github.com/interledger/open-payments-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
 <details>
   <summary>Initial configuration</summary>
   <Ts />
 </details>
 
-```ts wrap
-// Import dependencies
-import { createAuthenticatedClient } from '@interledger/open-payments'
+<TsImport />
 
-// Initialize client
-const client = await createAuthenticatedClient({
-  walletAddressUrl: CLIENT_WALLET_ADDRESS,
-  privateKey: PRIVATE_KEY_PATH,
-  keyId: KEY_ID
-})
+<ChunkedSnippet source="quote/quote-create.ts" l="node" chunk="3" />
 
-// Get wallet address information
-const walletAddress = await client.walletAddress.get({
-  url: WALLET_ADDRESS
-})
+<ChunkedSnippet source="quote/quote-create.ts" l="node" chunk="4" />
 
-// Create quote
-const quote = await client.quote.create(
-  {
-    url: walletAddress.resourceServer,
-    accessToken: QUOTE_ACCESS_TOKEN
-  },
-  {
-    method: 'ilp',
-    walletAddress: WALLET_ADDRESS,
-    receiver: INCOMING_PAYMENT_URL
-  }
-)
+<ChunkedSnippet source="quote/quote-create.ts" l="node" chunk="5" />
 
-// Output
-console.log('QUOTE_URL =', quote.id)
-```
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create.js'>View full JS source</LinkOut>
 
 </TabItem>
 <TabItem label="Rust" icon='seti:rust'>
-<RustButton />
+<LinkButton href="https://github.com/interledger/open-payments-rust/tree/main/src/snippets#readme" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```rust wrap
-// Import dependencies
-use open_payments::client::api::AuthenticatedResources;
-use open_payments::client::utils::get_resource_server_url;
-use open_payments::types::{resource::CreateQuoteRequest, PaymentMethodType, Receiver};
+<ChunkedSnippet source="quote/quote-create.rs" l="rust" chunk="1" />
 
-// Initialize client
-let client = create_authenticated_client()?;
+<ChunkedSnippet source="quote/quote-create.rs" l="rust" chunk="2" />
 
-// Prepare quote request
-let access_token = get_env_var("QUOTE_ACCESS_TOKEN")?;
-let incoming_payment_url = get_env_var("INCOMING_PAYMENT_URL")?;
-let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
-let resource_server_url = get_resource_server_url(&wallet_address_url)?;
+<ChunkedSnippet source="quote/quote-create.rs" l="rust" chunk="3" />
 
-let request = CreateQuoteRequest::NoAmountQuote {
-    wallet_address: wallet_address_url,
-    receiver: Receiver(incoming_payment_url),
-    method: PaymentMethodType::Ilp,
-};
+<ChunkedSnippet source="quote/quote-create.rs" l="rust" chunk="4" />
 
-// Create quote
-println!(
-    "Quote create request JSON: {}",
-    serde_json::to_string_pretty(&request)?
-);
+<ChunkedSnippet source="quote/quote-create.rs" l="rust" chunk="5" />
 
-let quote = client
-    .quotes()
-    .create(&resource_server_url, &request, Some(&access_token))
-    .await?;
-
-// Output
-println!("Created quote: {quote:#?}");
-
-```
+<p>
+  <LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/quote/quote-create.rs">
+    View full Rust source
+  </LinkOut>
+</p>
 
  </TabItem>
-<TabItem label='PHP' icon='seti:php'>
-<PhpButton />
+<TabItem label="PHP" icon='seti:php'>
+<LinkButton href="https://github.com/interledger/open-payments-php-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+<PhpImport />
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreate.php'
+  chunk='3'
+/>
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreate.php'
+  chunk='4'
+/>
 
-```php wrap
-// Import dependencies
-use OpenPayments\AuthClient;
-use OpenPayments\Config\Config;
-
-// Initialize client
-$config = new Config(
-    $WALLET_ADDRESS,
-    $PRIVATE_KEY,
-    $KEY_ID
-);
-$opClient = new AuthClient($config);
-
-$wallet = $opClient->walletAddress()->get([
-    'url' => $config->getWalletAddressUrl()
-]);
-
-// Create quote
-$newQuote = $opClient->quote()->create(
-    [
-        'url' => $wallet->resourceServer,
-        'access_token' => $QUOTE_GRANT_ACCESS_TOKEN,
-    ],
-    [
-        'method' => "ilp",
-        'walletAddress' => $wallet->id,
-        'receiver' => $INCOMING_PAYMENT_URL,
-    ]
-);
-
-// Output
-echo 'QUOTE_URL ' . $newQuote->id . PHP_EOL;
-echo 'QUOTE ' . print_r($newQuote, true) . PHP_EOL;
-```
-
+<p><LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/Quote/QuoteCreate.php'>View full source</LinkOut></p>
 </TabItem>
 
 <TabItem label="Go" icon='seti:go'>
-<GoButton />
+<LinkButton href="https://github.com/interledger/open-payments-go/blob/main/README.md" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```go wrap
+```go
 package main
 
-// Import dependencies
 import (
 	"context"
 	"encoding/json"
@@ -172,7 +94,7 @@ import (
 )
 
 func main() {
-	// Initialize client
+	// Initialize Open Payments client
 	client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
 	if err != nil {
 		log.Fatalf("Error creating authenticated client: %v\n", err)
@@ -182,7 +104,7 @@ func main() {
 	quote, err := client.Quote.Create(context.TODO(), op.QuoteCreateParams{
 		BaseURL:     RESOURCE_SERVER_URL,
 		AccessToken: QUOTE_ACCESS_TOKEN,
-		Payload: rs.CreateQuoteRequestByReceiver{
+		Payload: rs.CreateQuoteJSONBody0{
 			WalletAddressSchema: WALLET_ADDRESS_URL,
 			Receiver:            INCOMING_PAYMENT_URL,
 			Method:              "ilp",
@@ -204,272 +126,136 @@ func main() {
 
 </TabItem>
 <TabItem label='Java' icon='seti:java'>
-<JavaButton />
+<LinkButton href="https://github.com/interledger/open-payments-java?tab=readme-ov-file#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```java wrap
-// Import dependencies
-import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
-import org.interledger.openpayments.IOpenPaymentsClient;
+    ```java wrap
+    // 1. Import:
+    import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+    import org.interledger.openpayments.IOpenPaymentsClient;
 
-// Initialize client
-IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
-"WalletAddress",
-"PrivateKeyPEM",
-"KeyId"
-);
+    // 2. Client instance using HTTP:
+    IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
+    "WalletAddress",
+    "PrivateKeyPEM",
+    "KeyId"
+    );
 
-// Get wallet address information
-var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/merchant");
-var senderWallet = client.walletAddress().get("https://cloudninebank.example.com/customer");
+    // 3. Retrieve the wallets:
+    var receiverWallet = client.getWalletAddress("https://cloudninebank.example.com/merchant");
+    var senderWallet = client.getWalletAddress("https://cloudninebank.example.com/customer");
 
-// Create incoming payment
-var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
-var incomingPayment = client.payment().createIncoming(receiverWallet, grantRequest, BigDecimal.valueOf(11.25));
+    // 4. Create incoming payment:
+    var grantRequest = this.client.createGrantIncomingPayment(receiverWallet);
+    var incomingPayment = this.client.createIncomingPayment(receiverWallet, grantRequest, BigDecimal.valueOf(11.25));
 
-// Create quote
-var quoteRequest = client.auth().grant().quote(senderWallet);
-var quote = client.quote().create(quoteRequest.getAccess().getToken(), senderWallet, incomingPayment, Optional.empty(), Optional.empty());
+    // 5. Create quote:
+    var quoteRequest = this.client.createGrantQuote(senderWallet);
+    var quote = client.createQuote(quoteRequest.getAccess().getToken(), senderWallet, incomingPayment, Optional.empty(), Optional.empty());
 
-// Output
-log.info("QUOTE: {}", quote);
-```
-
-</TabItem>
-<TabItem label='.NET' icon='seti:c-sharp'>
-<NetButton />
-
-```csharp wrap
-// Import dependencies
-using Microsoft.Extensions.DependencyInjection;
-using OpenPayments.Sdk.Clients;
-using OpenPayments.Sdk.Extensions;
-using OpenPayments.Sdk.Generated.Resource;
-using OpenPayments.Sdk.HttpSignatureUtils;
-
-// Initialize client
-var client = new ServiceCollection()
-    .UseOpenPayments(opts =>
-    {
-        opts.UseAuthenticatedClient = true;
-        opts.KeyId = CLIENT_ID;
-        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
-        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
-    })
-    .BuildServiceProvider()
-    .GetRequiredService<IAuthenticatedClient>();
-
-// Get wallet address information
-var waInfo = await client.GetWalletAddressAsync(WALLET_ADDRESS);
-
-// Create quote
-var quote = await client.CreateQuoteAsync(
-    new AuthRequestArgs
-    {
-        Url = waInfo.ResourceServer,
-        AccessToken = QUOTE_ACCESS_TOKEN,
-    },
-    new QuoteBody
-    {
-        WalletAddress = waInfo.Id,
-        Receiver = new Uri(INCOMING_PAYMENT_URL),
-        Method = PaymentMethod.Ilp
-    }
-);
-
-// Output
-Console.WriteLine($"QUOTE_URL = {quote.Id}");
-```
-
-</TabItem>
-
-<TabItem label='Elixir' icon='seti:elixir'>
-<ElixirButton />
-
-```elixir wrap
-# Initialize client
-{:ok, client} =
-  OpenPayments.Client.new_authenticated(
-    wallet_address: CLIENT_WALLET_ADDRESS,
-    key_id: KEY_ID,
-    private_key: {:file, PRIVATE_KEY_PATH}
-  )
-
-# Get wallet address information
-{:ok, wallet_address} = OpenPayments.WalletAddress.get(client, WALLET_ADDRESS)
-
-# Create quote
-{:ok, quote} =
-  OpenPayments.Quote.create(
-    client,
-    wallet_address.resource_server,
-    %{
-      "method" => "ilp",
-      "walletAddress" => wallet_address.id,
-      "receiver" => INCOMING_PAYMENT_URL
-    },
-    access_token: QUOTE_ACCESS_TOKEN
-  )
-
-# Output
-IO.puts("QUOTE_URL = #{quote.id}")
-```
+    // 6. Logging:
+    log.info("QUOTE: {}", incomingPayment);
+    ```
 
 </TabItem>
 </Tabs>
 
 ## Create a quote with a debit amount
 
-<Badge text="Authenticated client required" variant="note" />
-<br />
-Create this type of quote to specify a debit amount. The debit amount is the
-amount to deduct from the sender's wallet.
+This code snippet allows a client to create a quote with a `debitAmount`, which specifies the amount that will be deducted from the sender's wallet.
 
 <Tabs syncKey="langs">
-<TabItem label='TypeScript/NodeJS' icon='seti:javascript'>
-<TsButton />
+<TabItem label='TypeScript/JavaScript' icon='seti:javascript'>
+<LinkButton href="https://github.com/interledger/open-payments-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
 <details>
   <summary>Initial configuration</summary>
   <Ts />
 </details>
 
-```ts wrap
-// Import dependencies
-import { createAuthenticatedClient } from '@interledger/open-payments'
+<TsImport />
 
-// Initialize client
-const client = await createAuthenticatedClient({
-  walletAddressUrl: CLIENT_WALLET_ADDRESS,
-  privateKey: PRIVATE_KEY_PATH,
-  keyId: KEY_ID
-})
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.ts"
+  l="node"
+  chunk="3"
+/>
 
-// Get wallet address information
-const walletAddress = await client.walletAddress.get({
-  url: WALLET_ADDRESS
-})
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.ts"
+  l="node"
+  chunk="4"
+/>
 
-// Create quote with debit amount
-const quote = await client.quote.create(
-  {
-    url: walletAddress.resourceServer,
-    accessToken: QUOTE_ACCESS_TOKEN
-  },
-  {
-    method: 'ilp',
-    walletAddress: WALLET_ADDRESS,
-    receiver: INCOMING_PAYMENT_URL,
-    debitAmount: {
-      value: '500',
-      assetCode: walletAddress.assetCode,
-      assetScale: walletAddress.assetScale
-    }
-  }
-)
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.ts"
+  l="node"
+  chunk="5"
+/>
 
-// Output
-console.log('QUOTE_URL =', quote.id)
-```
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create-debit-amount.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create-debit-amount.js'>View full JS source</LinkOut>
 
 </TabItem>
 <TabItem label="Rust" icon='seti:rust'>
-<RustButton />
+<LinkButton href="https://github.com/interledger/open-payments-rust/tree/main/src/snippets" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```rust wrap
-// Import dependencies
-use open_payments::client::api::AuthenticatedResources;
-use open_payments::client::utils::get_resource_server_url;
-use open_payments::types::{resource::CreateQuoteRequest, Amount, PaymentMethodType, Receiver};
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.rs"
+  l="rust"
+  chunk="1"
+/>
 
-// Initialize client
-let client = create_authenticated_client()?;
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.rs"
+  l="rust"
+  chunk="2"
+/>
 
-// Create quote with debit amount
-let access_token = get_env_var("QUOTE_ACCESS_TOKEN")?;
-let incoming_payment_url = get_env_var("INCOMING_PAYMENT_URL")?;
-let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
-let resource_server_url = get_resource_server_url(&wallet_address_url)?;
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.rs"
+  l="rust"
+  chunk="3"
+/>
 
-let request = CreateQuoteRequest::FixedSendAmountQuote {
-    wallet_address: wallet_address_url,
-    receiver: Receiver(incoming_payment_url),
-    method: PaymentMethodType::Ilp,
-    debit_amount: Amount {
-        value: "1000".to_string(),
-        asset_code: "EUR".to_string(),
-        asset_scale: 2u8,
-    },
-};
+<ChunkedSnippet
+  source="quote/quote-create-debit-amount.rs"
+  l="rust"
+  chunk="4"
+/>
 
-println!(
-    "Quote create request JSON: {}",
-    serde_json::to_string_pretty(&request)?
-);
-
-let quote = client
-    .quotes()
-    .create(&resource_server_url, &request, Some(&access_token))
-    .await?;
-
-// Output
-println!("Created quote: {quote:#?}");
-
-```
+<p>
+  <LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/quote/quote-create-debit-amount.rs">
+    View full Rust source
+  </LinkOut>
+</p>
 
  </TabItem>
-<TabItem label='PHP' icon='seti:php'>
-<PhpButton />
+<TabItem label="PHP" icon='seti:php'>
+<LinkButton href="https://github.com/interledger/open-payments-php-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+<PhpImport />
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateDebitAmount.php'
+  chunk='3'
+/>
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateDebitAmount.php'
+  chunk='4'
+/>
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateDebitAmount.php'
+  chunk='5'
+/>
 
-```php wrap
-// Import dependencies
-use OpenPayments\AuthClient;
-use OpenPayments\Config\Config;
-
-// Initialize client
-$config = new Config(
-    $WALLET_ADDRESS,
-    $PRIVATE_KEY,
-    $KEY_ID
-);
-$opClient = new AuthClient($config);
-
-// Get wallet address information
-$wallet = $opClient->walletAddress()->get([
-    'url' => $config->getWalletAddressUrl()
-]);
-
-// Create quote with debit amount
-$newQuote = $opClient->quote()->create(
-    [
-        'url' => $wallet->resourceServer,
-        'access_token' => $QUOTE_GRANT_ACCESS_TOKEN,
-    ],
-    [
-        'method' => "ilp",
-        'walletAddress' => $wallet->id,
-        'receiver' => $INCOMING_PAYMENT_URL,
-        'debitAmount' => [
-            'assetCode' => $wallet->assetCode,
-            'assetScale' => $wallet->assetScale,
-            'value' => "130",
-        ],
-    ]
-);
-
-// Output
-echo 'QUOTE_URL ' . $newQuote->id . PHP_EOL;
-echo 'QUOTE ' . print_r($newQuote, true) . PHP_EOL;
-```
-
+<p><LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/Quote/QuoteCreateDebitAmount.php'>View full source</LinkOut></p>
 </TabItem>
 
 <TabItem label="Go" icon='seti:go'>
-<GoButton />
+<LinkButton href="https://github.com/interledger/open-payments-go/blob/main/README.md" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```go wrap
+```go
 package main
 
-// Import dependencies
 import (
 	"context"
 	"encoding/json"
@@ -481,13 +267,13 @@ import (
 )
 
 func main() {
-	// Initialize client
+	// Initialize Open Payments client
 	client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
 	if err != nil {
 		log.Fatalf("Error creating authenticated client: %v\n", err)
 	}
 
-	// Get wallet address information
+	// Get wallet address
   walletAddress, err := client.WalletAddress.Get(context.TODO(), op.WalletAddressGetParams{
     URL: WALLET_ADDRESS_URL,
   })
@@ -499,7 +285,7 @@ func main() {
 	quote, err := client.Quote.Create(context.TODO(), op.QuoteCreateParams{
 		BaseURL:     walletAddress.ResourceServer,
 		AccessToken: QUOTE_ACCESS_TOKEN,
-		Payload: rs.CreateQuoteRequestWithDebitAmount{
+		Payload: rs.CreateQuoteJSONBody1{
 			WalletAddressSchema: WALLET_ADDRESS_URL,
 			Receiver:            INCOMING_PAYMENT_URL,
 			Method:              "ilp",
@@ -526,290 +312,144 @@ func main() {
 
 </TabItem>
 <TabItem label='Java' icon='seti:java'>
-<JavaButton />
+<LinkButton href="https://github.com/interledger/open-payments-java?tab=readme-ov-file#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```java wrap
-// Import dependencies
-import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
-import org.interledger.openpayments.IOpenPaymentsClient;
-import org.interledger.openpayments.model.common.Amount;
+    ```java wrap
+    // 1. Import:
+    import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+    import org.interledger.openpayments.IOpenPaymentsClient;
+    import org.interledger.openpayments.IOpenPaymentsClient;
+    import org.interledger.openpayments.model.common.Amount;
 
-// Initialize client
-IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
-"WalletAddress",
-"PrivateKeyPEM",
-"KeyId"
-);
+    // 2. Client instance using HTTP:
+    IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
+    "WalletAddress",
+    "PrivateKeyPEM",
+    "KeyId"
+    );
 
-// Get wallet address information
-var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/merchant");
-var senderWallet = client.walletAddress().get("https://cloudninebank.example.com/customer");
+    // 3. Retrieve the wallets:
+    var receiverWallet = client.getWalletAddress("https://cloudninebank.example.com/merchant");
+    var senderWallet = client.getWalletAddress("https://cloudninebank.example.com/customer");
 
-// Create incoming payment
-var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
-var incomingPayment = client.payment().createIncoming(receiverWallet, grantRequest, BigDecimal.valueOf(11.50));
+    // 4. Create incoming payment:
+    var grantRequest = this.client.createGrantIncomingPayment(receiverWallet);
+    var incomingPayment = this.client.createIncomingPayment(receiverWallet, grantRequest, BigDecimal.valueOf(11.50));
 
-// Create quote with debit amount
-var quoteRequest = client.auth().grant().quote(senderWallet);
-var quote = client.quote().create(
-quoteRequest.getAccess().getToken(),
-senderWallet,
-incomingPayment,
-Optional.of(Amount.build(BigDecimal.valueOf(12.34), "USD")),// Debit Amount - Not the same as incoming payment amount.
-Optional.empty()
-);
+    // 5. Create quote:
+    var quoteRequest = this.client.createGrantQuote(senderWallet);
+    var quote = client.createQuote(
+    quoteRequest.getAccess().getToken(),
+    senderWallet,
+    incomingPayment,
+    Optional.of(Amount.build(BigDecimal.valueOf(12.34), "USD")),// Debit Amount - Not the same as incoming payment amount.
+    Optional.empty()
+    );
 
-// Output
-log.info("QUOTE: {}", incomingPayment);
-```
-
-</TabItem>
-<TabItem label='.NET' icon='seti:c-sharp'>
-<NetButton />
-
-```csharp wrap
-// Import dependencies
-using Microsoft.Extensions.DependencyInjection;
-using OpenPayments.Sdk.Clients;
-using OpenPayments.Sdk.Extensions;
-using OpenPayments.Sdk.Generated.Resource;
-using OpenPayments.Sdk.HttpSignatureUtils;
-
-// Initialize client
-var client = new ServiceCollection()
-    .UseOpenPayments(opts =>
-    {
-        opts.UseAuthenticatedClient = true;
-        opts.KeyId = CLIENT_ID;
-        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
-        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
-    })
-    .BuildServiceProvider()
-    .GetRequiredService<IAuthenticatedClient>();
-
-// Get wallet address information
-var waInfo = await client.GetWalletAddressAsync(WALLET_ADDRESS);
-
-// Create quote with debit amount
-var quote = await client.CreateQuoteAsync(
-    new AuthRequestArgs
-    {
-        Url = waInfo.ResourceServer,
-        AccessToken = QUOTE_ACCESS_TOKEN,
-    },
-    new QuoteBody
-    {
-        WalletAddress = waInfo.Id,
-        Receiver = new Uri(INCOMING_PAYMENT_URL),
-        Method = PaymentMethod.Ilp,
-        DebitAmount = new Amount
-        {
-            Value = "500",
-            AssetCode = waInfo.AssetCode,
-            AssetScale = waInfo.AssetScale,
-        }
-    }
-);
-
-// Output
-Console.WriteLine($"QUOTE_URL = {quote.Id}");
-```
-
-</TabItem>
-
-<TabItem label='Elixir' icon='seti:elixir'>
-<ElixirButton />
-
-```elixir wrap
-# Initialize client
-{:ok, client} =
-  OpenPayments.Client.new_authenticated(
-    wallet_address: CLIENT_WALLET_ADDRESS,
-    key_id: KEY_ID,
-    private_key: {:file, PRIVATE_KEY_PATH}
-  )
-
-# Get wallet address information
-{:ok, wallet_address} = OpenPayments.WalletAddress.get(client, WALLET_ADDRESS)
-
-# Create quote with debit amount
-{:ok, quote} =
-  OpenPayments.Quote.create(
-    client,
-    wallet_address.resource_server,
-    %{
-      "method" => "ilp",
-      "walletAddress" => wallet_address.id,
-      "receiver" => INCOMING_PAYMENT_URL,
-      "debitAmount" => %{
-        "value" => "500",
-        "assetCode" => wallet_address.asset_code,
-        "assetScale" => wallet_address.asset_scale
-      }
-    },
-    access_token: QUOTE_ACCESS_TOKEN
-  )
-
-# Output
-IO.puts("QUOTE_URL = #{quote.id}")
-```
+    // 6. Logging:
+    log.info("QUOTE: {}", incomingPayment);
+    ```
 
 </TabItem>
 </Tabs>
 
 ## Create a quote with a receive amount
 
-<Badge text="Authenticated client required" variant="note" />
-<br />
-Create this type of quote to specify a receive amount. The receive amount is the
-amount that will be paid into the recipient's wallet.
+This code snippet allows a client to create a quote with a `receiveAmount`, which specifies the amount that the recipient's wallet will receive.
 
 <Tabs syncKey="langs">
-<TabItem label='TypeScript/NodeJS' icon='seti:javascript'>
-<TsButton />
+<TabItem label='TypeScript/JavaScript' icon='seti:javascript'>
+<LinkButton href="https://github.com/interledger/open-payments-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
 <details>
   <summary>Initial configuration</summary>
   <Ts />
 </details>
 
-```ts wrap
-// Import dependencies
-import { createAuthenticatedClient } from '@interledger/open-payments'
+<TsImport />
 
-// Initialize client
-const client = await createAuthenticatedClient({
-  walletAddressUrl: CLIENT_WALLET_ADDRESS,
-  privateKey: PRIVATE_KEY_PATH,
-  keyId: KEY_ID
-})
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.ts"
+  l="node"
+  chunk="3"
+/>
 
-// Get wallet address information
-const walletAddress = await client.walletAddress.get({
-  url: WALLET_ADDRESS
-})
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.ts"
+  l="node"
+  chunk="4"
+/>
 
-// Create quote with receive amount
-const quote = await client.quote.create(
-  {
-    url: walletAddress.resourceServer,
-    accessToken: QUOTE_ACCESS_TOKEN
-  },
-  {
-    method: 'ilp',
-    walletAddress: WALLET_ADDRESS,
-    receiver: INCOMING_PAYMENT_URL,
-    receiveAmount: {
-      value: '500',
-      assetCode: walletAddress.assetCode,
-      assetScale: walletAddress.assetScale
-    }
-  }
-)
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.ts"
+  l="node"
+  chunk="5"
+/>
 
-// Output
-console.log('QUOTE_URL =', quote.id)
-```
+For TypeScript, run `tsx path/to/directory/index.ts`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create-receive-amount.ts'>View full TS source</LinkOut>
+
+For JavaScript, run `node path/to/directory/index.js`. <LinkOut href='https://github.com/interledger/open-payments/blob/main/snippets/node/quote/quote-create-receive-amount.js'>View full JS source</LinkOut>
 
 </TabItem>
 <TabItem label="Rust" icon='seti:rust'>
-<RustButton />
+<LinkButton href="https://github.com/interledger/open-payments-rust/tree/main/src/snippets" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```rust wrap
-// Import dependencies
-use open_payments::client::api::AuthenticatedResources;
-use open_payments::client::utils::get_resource_server_url;
-use open_payments::types::{resource::CreateQuoteRequest, Amount, PaymentMethodType, Receiver};
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.rs"
+  l="rust"
+  chunk="1"
+/>
 
-// Initialize client
-let client = create_authenticated_client()?;
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.rs"
+  l="rust"
+  chunk="2"
+/>
 
-// Create quote with receive amount
-let access_token = get_env_var("QUOTE_ACCESS_TOKEN")?;
-let incoming_payment_url = get_env_var("INCOMING_PAYMENT_URL")?;
-let wallet_address_url = get_env_var("WALLET_ADDRESS_URL")?;
-let resource_server_url = get_resource_server_url(&wallet_address_url)?;
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.rs"
+  l="rust"
+  chunk="3"
+/>
 
-let request = CreateQuoteRequest::FixedReceiveAmountQuote {
-    wallet_address: wallet_address_url,
-    receiver: Receiver(incoming_payment_url),
-    method: PaymentMethodType::Ilp,
-    receive_amount: Amount {
-        value: "1000".to_string(),
-        asset_code: "EUR".to_string(),
-        asset_scale: 2u8,
-    },
-};
+<ChunkedSnippet
+  source="quote/quote-create-receive-amount.rs"
+  l="rust"
+  chunk="4"
+/>
 
-println!(
-    "Quote create request JSON: {}",
-    serde_json::to_string_pretty(&request)?
-);
-
-let quote = client
-    .quotes()
-    .create(&resource_server_url, &request, Some(&access_token))
-    .await?;
-
-// Output
-println!("Created quote: {quote:#?}");
-
-```
+<p>
+  <LinkOut href="https://github.com/interledger/open-payments/blob/main/snippets/rust/quote/quote-create-receive-amount.rs">
+    View full Rust source
+  </LinkOut>
+</p>
 
  </TabItem>
-<TabItem label='PHP' icon='seti:php'>
-<PhpButton />
+<TabItem label='PHP'>
+<LinkButton href="https://github.com/interledger/open-payments-php-snippets/blob/main/README.md#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
+<PhpImport />
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateReceiveAmount.php'
+  chunk='3'
+/>
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateReceiveAmount.php'
+  chunk='4'
+/>
+<ChunkedSnippet
+  source='https://raw.githubusercontent.com/interledger/open-payments-php-snippets/refs/heads/main/src/Command/Quote/QuoteCreateReceiveAmount.php'
+  chunk='5'
+/>
 
-```php wrap
-// Import dependencies
-use OpenPayments\AuthClient;
-use OpenPayments\Config\Config;
-
-// Initialize client
-$config = new Config(
-    $WALLET_ADDRESS,
-    $PRIVATE_KEY,
-    $KEY_ID
-);
-$opClient = new AuthClient($config);
-
-// Get wallet address information
-$wallet = $opClient->walletAddress()->get([
-    'url' => $config->getWalletAddressUrl()
-]);
-
-// Create quote with receive amount
-$newQuote = $opClient->quote()->create(
-    [
-        'url' => $wallet->resourceServer,
-        'access_token' => $QUOTE_GRANT_ACCESS_TOKEN,
-    ],
-    [
-        'method' => "ilp",
-        'walletAddress' => $wallet->id,
-        'receiver' => $INCOMING_PAYMENT_URL,
-        'receiveAmount' => [
-            'assetCode' => $wallet->assetCode,
-            'assetScale' => $wallet->assetScale,
-            'value' => "130",
-        ],
-    ]
-);
-
-// Output
-echo 'QUOTE_URL ' . $newQuote->id . PHP_EOL;
-echo 'QUOTE ' . print_r($newQuote, true) . PHP_EOL;
-```
-
+<p><LinkOut href='https://github.com/interledger/open-payments-php-snippets/blob/main/src/Command/Quote/QuoteCreateReceiverAmount.php'>View full source</LinkOut></p>
 </TabItem>
 
 <TabItem label="Go" icon='seti:go'>
-<GoButton />
+<LinkButton href="https://github.com/interledger/open-payments-go/blob/main/README.md" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```go wrap
+```go
 package main
 
-// Import dependencies
 import (
 	"context"
 	"encoding/json"
@@ -821,13 +461,13 @@ import (
 )
 
 func main() {
-	// Initialize client
+	// Initialize Open Payments client
 	client, err := op.NewAuthenticatedClient(WALLET_ADDRESS_URL, PRIVATE_KEY_BASE_64, KEY_ID)
 	if err != nil {
 		log.Fatalf("Error creating authenticated client: %v\n", err)
 	}
 
-	// Get wallet address information
+	// Get wallet address
   walletAddress, err := client.WalletAddress.Get(context.TODO(), op.WalletAddressGetParams{
     URL: WALLET_ADDRESS_URL,
   })
@@ -839,7 +479,7 @@ func main() {
 	quote, err := client.Quote.Create(context.TODO(), op.QuoteCreateParams{
 		BaseURL:     walletAddress.ResourceServer,
 		AccessToken: QUOTE_ACCESS_TOKEN,
-		Payload: rs.CreateQuoteRequestWithReceiveAmount{
+		Payload: rs.CreateQuoteJSONBody2{
 			WalletAddressSchema: WALLET_ADDRESS_URL,
 			Receiver:            INCOMING_PAYMENT_URL,
 			Method:              "ilp",
@@ -866,138 +506,46 @@ func main() {
 
 </TabItem>
 <TabItem label='Java' icon='seti:java'>
-<JavaButton />
+<LinkButton href="https://github.com/interledger/open-payments-java?tab=readme-ov-file#prerequisites" target="_blank" icon="external" iconPlacement="start">Prerequisites</LinkButton>
 
-```java wrap
-// Import dependencies
-import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
-import org.interledger.openpayments.IOpenPaymentsClient;
-import org.interledger.openpayments.model.common.Amount;
+    ```java wrap
+    // 1. Import:
+    import org.interledger.openpayments.httpclient.OpenPaymentsHttpClient;
+    import org.interledger.openpayments.IOpenPaymentsClient;
+    import org.interledger.openpayments.model.common.Amount;
 
-// Initialize client
-IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
-"WalletAddress",
-"PrivateKeyPEM",
-"KeyId"
-);
+    // 2. Client instance using HTTP:
+    IOpenPaymentsClient client = OpenPaymentsHttpClient.defaultClient(
+    "WalletAddress",
+    "PrivateKeyPEM",
+    "KeyId"
+    );
 
-// Get wallet address information
-var receiverWallet = client.walletAddress().get("https://cloudninebank.example.com/merchant");
-var senderWallet = client.walletAddress().get("https://cloudninebank.example.com/customer");
+    // 3. Retrieve the wallets:
+    var receiverWallet = client.getWalletAddress("https://cloudninebank.example.com/merchant");
+    var senderWallet = client.getWalletAddress("https://cloudninebank.example.com/customer");
 
-// Create incoming payment
-var grantRequest = client.auth().grant().incomingPayment(receiverWallet);
-var incomingPayment = client.payment().createIncoming(receiverWallet, grantRequest, BigDecimal.valueOf(11.50));
+    // 4. Create incoming payment:
+    var grantRequest = this.client.createGrantIncomingPayment(receiverWallet);
+    var incomingPayment = this.client.createIncomingPayment(receiverWallet, grantRequest, BigDecimal.valueOf(11.50));
 
-// Create quote with receive amount
-var quoteRequest = client.auth().grant().quote(senderWallet);
-var quote = client.quote().create(
-quoteRequest.getAccess().getToken(),
-senderWallet,
-incomingPayment,
-Optional.empty(),
-Optional.of(Amount.build(BigDecimal.valueOf(12.34), "USD"))// Receive Amount - Not the same as incoming payment amount.
-);
+    // 5. Create quote:
+    var quoteRequest = this.client.createGrantQuote(senderWallet);
+    var quote = client.createQuote(
+    quoteRequest.getAccess().getToken(),
+    senderWallet,
+    incomingPayment,
+    Optional.empty(),
+    Optional.of(Amount.build(BigDecimal.valueOf(12.34), "USD")),// Receive Amount - Not the same as incoming payment amount.
+    );
 
-// Output
-log.info("QUOTE: {}", incomingPayment);
-```
-
-</TabItem>
-<TabItem label='.NET' icon='seti:c-sharp'>
-<NetButton />
-
-```csharp wrap
-// Import dependencies
-using Microsoft.Extensions.DependencyInjection;
-using OpenPayments.Sdk.Clients;
-using OpenPayments.Sdk.Extensions;
-using OpenPayments.Sdk.Generated.Resource;
-using OpenPayments.Sdk.HttpSignatureUtils;
-
-// Initialize client
-var client = new ServiceCollection()
-    .UseOpenPayments(opts =>
-    {
-        opts.UseAuthenticatedClient = true;
-        opts.KeyId = CLIENT_ID;
-        opts.PrivateKey = KeyUtils.LoadPem(CLIENT_SECRET);
-        opts.ClientUrl = new Uri(CLIENT_WALLET_ADDRESS);
-    })
-    .BuildServiceProvider()
-    .GetRequiredService<IAuthenticatedClient>();
-
-// Get wallet address information
-var waInfo = await client.GetWalletAddressAsync(WALLET_ADDRESS);
-
-// Create quote with receive amount
-var quote = await client.CreateQuoteAsync(
-    new AuthRequestArgs
-    {
-        Url = waInfo.ResourceServer,
-        AccessToken = QUOTE_ACCESS_TOKEN,
-    },
-    new QuoteBody
-    {
-        WalletAddress = waInfo.Id,
-        Receiver = new Uri(INCOMING_PAYMENT_URL),
-        Method = PaymentMethod.Ilp,
-        ReceiveAmount = new Amount
-        {
-            Value = "500",
-            AssetCode = waInfo.AssetCode,
-            AssetScale = waInfo.AssetScale,
-        }
-    }
-);
-
-// Output
-Console.WriteLine($"QUOTE_URL = {quote.Id}");
-```
-
-</TabItem>
-
-<TabItem label='Elixir' icon='seti:elixir'>
-<ElixirButton />
-
-```elixir wrap
-# Initialize client
-{:ok, client} =
-  OpenPayments.Client.new_authenticated(
-    wallet_address: CLIENT_WALLET_ADDRESS,
-    key_id: KEY_ID,
-    private_key: {:file, PRIVATE_KEY_PATH}
-  )
-
-# Get wallet address information
-{:ok, wallet_address} = OpenPayments.WalletAddress.get(client, WALLET_ADDRESS)
-
-# Create quote with receive amount
-{:ok, quote} =
-  OpenPayments.Quote.create(
-    client,
-    wallet_address.resource_server,
-    %{
-      "method" => "ilp",
-      "walletAddress" => wallet_address.id,
-      "receiver" => INCOMING_PAYMENT_URL,
-      "receiveAmount" => %{
-        "value" => "500",
-        "assetCode" => wallet_address.asset_code,
-        "assetScale" => wallet_address.asset_scale
-      }
-    },
-    access_token: QUOTE_ACCESS_TOKEN
-  )
-
-# Output
-IO.puts("QUOTE_URL = #{quote.id}")
-```
+    // 6. Logging:
+    log.info("QUOTE: {}", incomingPayment);
+    ```
 
 </TabItem>
 </Tabs>
 
 ## References
 
-- [Resource server API reference](/apis/#tag/quote/POST/quotes)
-- [Quote resource](/concepts/resources/#quote)
+- [API specification](/apis/resource-server/operations/create-quote)
