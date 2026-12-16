@@ -246,7 +246,7 @@ For context: a maintainer adding the `docs-review` label costs about the price o
 | Metric | Value |
 |---|---|
 | Eval pairs | 9 |
-| Total true positives | 26 |
+| Total true positives | 27 |
 | False positives (before fix) | 2 |
 | False positives (after fix) | 0 |
 | False positive rate (final) | 0% |
@@ -257,3 +257,5 @@ For context: a maintainer adding the `docs-review` label costs about the price o
 | Cost per 50 PRs/year | ~$1.50–2.00 |
 
 **Honest account of the 2 FPs:** Both came from one rule — prescribing `icon='node'` for the TypeScript tab. Production pages use `seti:javascript` inconsistently. Softening the rule to "flag missing icon, don't prescribe value" dropped FPs to zero. This is evidence of good iteration practice, not a weakness — the eval caught an overconstrained rule before the skill went live.
+
+**+1 TP found after eval:** PHP `<TabItem>` missing `icon` attribute entirely in `quote-create/before.mdx` (line 428). Confirmed: Melissa added `icon='seti:php'` in the after.mdx. Counts toward the 27 total.

@@ -33,15 +33,18 @@ The goal: help developers contributing docs PRs get style feedback without waiti
 1. A developer opens a docs PR
 2. A maintainer (writer) adds the `docs-review` label
 3. The action triggers, runs the skill against changed `.mdx` files
-4. Claude posts inline PR comments with specific suggested text
-5. The writer reviews the suggestions alongside the PR diff and approves or dismisses
+4. Claude posts one summary PR comment listing all findings with line numbers and suggested text
+5. The writer reviews the suggestions alongside the PR diff and acts on them
+
+Note: the current implementation posts a single summary comment. Inline GitHub suggestions (one-click accept) are the next step and require the GitHub Reviews API — out of scope for the hackathon.
 
 **Security design:**
 - Trigger: `pull_request: labeled` only — not automatic, requires maintainer action
 - No `pull_request_target` — secrets are never exposed to PR code
 - Permissions: `contents: read`, `pull-requests: write` only
 - Requires `ANTHROPIC_API_KEY` secret in repo settings (maintainer-managed)
-- Cost guards: `timeout-minutes: 10`, `--max-turns 5`, concurrency lock per PR
+- Cost guards: `timeout-minutes: 10`, `--max-turns 15`, concurrency lock per PR
+- File list comes from `git diff` on the contributor's branch, filtered to `.mdx` files under `docs/src/content/docs/`. The path filter plus the label gate keep the attack surface small, but file names are contributor-controlled — not purely internal.
 
 **Known limitation — fork PRs:**
 GitHub does not pass repository secrets to `pull_request` workflows triggered by fork PRs. Outside contributors almost always open PRs from forks, so the reviewer won't have an API key on exactly those PRs. Same-repo branches work fine (the demo runs on a same-repo branch). A safe pattern for fork PRs (using `workflow_run` or a trusted reviewer bot) is future work — the security trade-offs deserve a proper review before shipping.

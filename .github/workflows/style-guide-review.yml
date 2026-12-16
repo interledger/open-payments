@@ -26,26 +26,71 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find changed MDX docs
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          FILES=$(git diff --name-only "origin/$BASE_REF...HEAD" \
+            | grep '^docs/src/content/docs/.*\.mdx$' || true)
+          if [ -z "$FILES" ]; then
+            echo "No docs files changed — skipping style review"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Files to review:"
+            echo "$FILES"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            {
+              echo 'files<<EOF'
+              echo "$FILES"
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Review changed docs against style guide
+        if: steps.changed.outputs.skip == 'false'
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          claude_args: "--max-turns 15 --model claude-sonnet-4-6"
+          claude_args: "--model claude-sonnet-4-6"
+          max_turns: 15
           prompt: |
-            You are a docs style reviewer for the Open Payments documentation site (openpayments.dev).
+            /style-guide-review
 
-            Step 1: Read the style guide at `.claude/skills/style-guide-review/SKILL.md`. That file contains all the rules you must enforce.
+            Review these changed files against the style guide rules you just loaded:
+            ${{ steps.changed.outputs.files }}
 
-            Step 2: Get the list of files changed in this pull request. Only review files that end in `.mdx` and are under `docs/src/content/docs/`. Skip everything else (images, config files, snippets, non-docs MDX).
+            Read each file listed above and check it against every rule in the style guide.
 
-            Step 3: For each changed MDX file, read the file and check it against the rules in the style guide skill.
+            When you have reviewed all files, post the findings using ONLY this Bash command:
 
-            Step 4: Post your findings as a single PR review using the GitHub review API. Use COMMENT mode (not REQUEST_CHANGES or APPROVE) — writers decide what to act on. For each finding, post an inline comment at the relevant line with:
-            - Which rule was violated
-            - The suggested replacement text, ready to copy-paste
+            gh pr comment --body "..."
 
-            If you find nothing to flag, post a single top-level review comment that says "Style guide check passed — no issues found."
+            Use ONE comment. Do not post multiple comments. Do not use any built-in PR review or inline comment tool.
 
-            You are suggesting changes only. Do not modify any files. Do not approve or request changes on the PR.
+            Format the comment body as:
+
+            ## Style guide review
+
+            ### Blockers
+            **Line N** — [rule name]
+            Issue: [what is wrong]
+            Suggested: [corrected text, ready to copy-paste]
+
+            (repeat for each Blocker)
+
+            ### Polish
+            - Line N: [issue and suggestion]
+
+            (or omit this section if no Polish findings)
+
+            ---
+            *Suggestions only — writers approve all changes.*
+
+            If you find nothing to flag, post: "Style guide check passed — no issues found."
+
+            Do not modify any files. Do not approve or request changes on the PR.
