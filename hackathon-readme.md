@@ -123,10 +123,10 @@ See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-p
 - The eval revealed an **inconsistency in the style guide itself**: Notion shows `TypeScript/JavaScript` as the standard tab label, but Melissa's edits consistently use `TypeScript/NodeJS`. The skill allows both pending Melissa's input. This is a real result — the tool surfaces guide inconsistencies, not just contributor errors.
 - Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
 - Editorial decisions (restructure the lead paragraph) are intentionally out of scope
-- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused); TS tab label (pending style guide decision)
+- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused); TS tab label on legacy pages (the rule is now enforced but older pages haven't been migrated)
 - **Skill–Notion sync:** Rules in SKILL.md match Notion manually. A production version would generate the rules section from the canonical Notion source automatically.
 
-## Open questions for Melissa
+## Style guide decisions (resolved during hackathon)
 
-1. **TypeScript tab label standard:** Notion shows `TypeScript/JavaScript`; your DOC-64 edits consistently changed to `TypeScript/NodeJS`. Which is the rule? The other should be updated to match.
-2. **Lead with API link:** Your edits restructured opening paragraphs to lead with a linked API name. Should this be a documented style rule?
+1. **TypeScript tab label:** `TypeScript/NodeJS` is the current standard. `TypeScript/JavaScript` predates the open-payments-node repo and is now legacy. Skill enforces `TypeScript/NodeJS`. Notion doc needs updating.
+2. **Lead with API link:** The opening sentence pattern was already in the pages before DOC-64 — not an intentional edit pattern. Not added as a rule.
