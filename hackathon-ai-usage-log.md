@@ -31,13 +31,11 @@ No paid SaaS beyond the Anthropic API (pre-approved by Stephan, $20 budget).
 
 **Eval on real PRs.** Using actual before/after PR snapshots (not synthetic test cases) made the eval meaningful. Findings map directly to real contributor mistakes and real writer corrections.
 
-**Vale comparison.** Running Vale on the same 10 clean pages produced 31 flags; the skill produced 0. The overlap between the two tools was 0% — Vale catches prose issues, the skill catches MDX structure issues. Both are useful; neither replaces the other.
+**Vale comparison.** Running Vale on the same 10 writer-approved pages produced 31 flags (1 real issue — a typo); the skill produced 0. Vale checks prose and spelling; the skill checks MDX structure. Vale is mostly switched off in this project because of the noise.
 
 ---
 
 ## What failed or needed fixing
-
-**Manual review as the baseline.** Before the skill, style feedback on docs PRs depended entirely on a writer's availability. Developers would wait days for review; small structural mistakes (wrong `syncKey`, missing `wrap`, stale import paths) made it through to production. The manual workflow was the problem this project was built to solve — naming it here as a baseline makes the improvement measurable.
 
 **Old workflow file on the test branch.**  
 The first live Action runs failed because the test branch (`hackathon/demo-test-quote-create`) had an old copy of the workflow from commit b226915, before the prompt and `claude_args` were finalized. Re-runs replayed that old file, not the updated one on the base branch. Fixed by merging the base branch into the test branch and re-triggering with a fresh `docs-review` label.
