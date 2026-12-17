@@ -21,6 +21,7 @@ The goal: help developers contributing docs PRs get style feedback without waiti
 | File | What it is |
 |------|-----------|
 | [.claude/skills/style-guide-review/SKILL.md](.claude/skills/style-guide-review/SKILL.md) | The skill — style rules distilled from the Notion style guide, packaged for Claude Code |
+| [docs/CLAUDE.md](docs/CLAUDE.md) | Scoped config — 2 lines that auto-apply the skill whenever a fresh agent writes or edits docs pages |
 | [.github/workflows/style-guide-review.yml](.github/workflows/style-guide-review.yml) | GitHub Action — runs the reviewer on labeled PRs |
 | [eval/pairs/](eval/pairs/) | Before/after file pairs extracted from real PRs for scoring (9 pairs) |
 | [eval/scoring/round-1.md](eval/scoring/round-1.md) | Round 1 scoring (2 pairs, initial pass) |
@@ -60,6 +61,14 @@ Invoke the skill at any time in this repo:
 ```
 
 Then tell it what to review: a file path, a PR URL, or a paste of text.
+
+---
+
+## Using it while writing
+
+`docs/CLAUDE.md` is a 2-line scoped config that tells any fresh Claude Code session to follow the skill rules whenever it creates or edits pages in the `docs/` directory. No explicit invocation needed — the agent picks up the rules automatically and applies them while drafting.
+
+Demo: open a fresh `claude` session, ask it to draft a new guide page. It finds `docs/CLAUDE.md`, checks its own draft against all 8 Blockers proactively, and passes on the first try. Same rules, zero extra steps.
 
 ---
 
@@ -127,9 +136,10 @@ See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-p
 - Vale handles prose lint; the skill handles MDX structure — genuinely complementary, 0% overlap
 - The 2 FPs from round 2 came from one over-specified rule (icon value); softening it dropped FPs to zero
 - The eval revealed an **inconsistency in the style guide itself**: Notion showed `TypeScript/JavaScript` as the standard, but production practice had moved to `TypeScript/NodeJS` (after the open-payments-node repo was created). The team confirmed `TypeScript/NodeJS` is current; Notion needs updating. The tool surfaced a real guide inconsistency, not just contributor errors.
+- **Writing flow:** `docs/CLAUDE.md` (2 lines) causes a fresh agent to pick up all 8 rules automatically without being asked — the most surprising result. The agent drafted a compliant page and ran the skill proactively on the first try.
 - Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
 - Editorial decisions (restructure the lead paragraph) are intentionally out of scope
-- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused); TS tab label on legacy pages (the rule is now enforced but older pages haven't been migrated)
+- **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused)
 - **Skill–Notion sync:** Rules in SKILL.md match Notion manually. A production version would generate the rules section from the canonical Notion source automatically.
 
 ## Style guide decisions (resolved during hackathon)

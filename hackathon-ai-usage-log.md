@@ -10,6 +10,7 @@
 | Tool | Purpose |
 |------|---------|
 | Claude Code (CLI) | Main development environment throughout |
+| Claude (chat) | Presentation planning, eval design, and writing the 13-point update list for README/usage log |
 | Claude Sonnet 4.6 | Model running the skill in Claude Code and the GitHub Action |
 | `anthropics/claude-code-action@v1` | GitHub Action runner for the automated PR reviewer |
 | Vale | Compared against the skill as an alternative prose linter |
@@ -24,7 +25,9 @@ No paid SaaS beyond the Anthropic API (pre-approved by Stephan, $20 budget).
 
 **Severity table beats model judgment.** Adding an explicit severity table (every rule mapped to Blocker or Polish) removed ambiguity. Before the table, severity varied across runs. After it, findings were consistent.
 
-**Writing flow extension.** Adding `docs/CLAUDE.md` (a 2-line file pointing to the skill) caused a fresh agent session to pick up the style rules automatically — without being asked — and produce a compliant draft on the first try. No explicit invocation needed. This was the most surprising result of the hackathon.
+**Writing flow extension.** Adding `docs/CLAUDE.md` (a 2-line file pointing to the skill) caused a fresh agent session to pick up the style rules automatically — without being asked — and produce a compliant draft on the first try. No explicit invocation needed. The agent checked its own draft against all 8 Blockers proactively and passed. This was the most surprising result of the hackathon.
+
+**Two-tool workflow.** Using Claude Code (CLI) for implementation and Claude (chat) for presentation design and planning worked well as a division of labor. Claude Code kept the implementation grounded in the actual files; Claude chat could reason about the presentation arc and generate the 13-point update list without being anchored to file contents.
 
 **Eval on real PRs.** Using actual before/after PR snapshots (not synthetic test cases) made the eval meaningful. Findings map directly to real contributor mistakes and real writer corrections.
 
@@ -34,11 +37,13 @@ No paid SaaS beyond the Anthropic API (pre-approved by Stephan, $20 budget).
 
 ## What failed or needed fixing
 
+**Manual review as the baseline.** Before the skill, style feedback on docs PRs depended entirely on a writer's availability. Developers would wait days for review; small structural mistakes (wrong `syncKey`, missing `wrap`, stale import paths) made it through to production. The manual workflow was the problem this project was built to solve — naming it here as a baseline makes the improvement measurable.
+
 **`max_turns` input on the GitHub Action.**  
-Added `max_turns: 15` as a `with:` input to `anthropics/claude-code-action@v1`. The action logged "Unexpected input(s) 'max_turns'" and silently ignored it. The correct location is `claude_args: "--max-turns 12"`. The default SDK maxTurns (5) was running the whole time — the reviewer completed fine, but on a complex PR it might cut off. Fixed by moving the flag into `claude_args`.
+Added `max_turns: 15` as a `with:` input to `anthropics/claude-code-action@v1`. The action logged "Unexpected input(s) 'max_turns'" and ignored it. The correct location is `claude_args: "--max-turns 12"` (12, not 15 — settled on the lower value after testing). The default SDK maxTurns (5) was running the whole time; the reviewer completed fine, but on a complex PR it might cut off. Fixed by moving the flag into `claude_args`.
 
 **TS tab label oscillation.**  
-The Notion style guide showed `TypeScript/JavaScript` as the standard tab label example. Production pages (and Melissa's corrections) used `TypeScript/NodeJS`. The skill initially allowed both, then dropped `TypeScript/NodeJS` as the Blocker, drifting the eval (27 TPs → 20). The source-of-truth conflict was resolved by asking Melissa directly: `TypeScript/NodeJS` is current; Notion is outdated. The rule was restored and the TP count returned to 27. Lesson: when the style guide and production practice disagree, ask — don't average.
+Notion showed `TypeScript/JavaScript` as the standard tab label; production pages used `TypeScript/NodeJS`. The skill drifted between both, pulling the TP count from 27 to 20. Source-of-truth conflict resolved by asking Melissa directly: `TypeScript/NodeJS` is current; Notion is outdated. Rule restored, TP count returned to 27. Lesson: when the style guide and production practice disagree, ask — don't average.
 
 **README on the wrong branch.**  
 Several README updates (eval numbers, style guide decisions) were committed on the test branch (`hackathon/demo-test-quote-create`) where they were written, not on the base branch. The base branch README stayed behind. Fixed by copying the final README from the test branch to the base branch after the hackathon work completed.
@@ -68,6 +73,7 @@ The $20 budget was not exceeded. Exact usage not confirmed (requires joining the
 - Ask Stephan to rotate the API key
 - Check actual API usage against the $20 budget (requires org access)
 - Update Notion "Using the tabbed interface" section: `label="TypeScript/JavaScript"` → `label="TypeScript/NodeJS"`
+- Open a one-line PR to remove the unused `CodeBlock` import from `identity/grants.mdx` — pre-existing Blocker found by the skill during the held-out eval
 - Fork PR support: GitHub doesn't pass secrets to `pull_request` workflows from forks — the reviewer won't work for outside contributors without a different trigger pattern (`workflow_run` or a trusted bot). Needs Stephan/Tadej input.
 - Inline GitHub suggestions (one-click accept) require the Reviews API — not implemented
 - Skill–Notion sync: rules are manually maintained; a production version would generate them from the canonical Notion source
