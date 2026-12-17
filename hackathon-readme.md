@@ -68,7 +68,7 @@ Then tell it what to review: a file path, a PR URL, or a paste of text.
 
 `docs/CLAUDE.md` is a 2-line scoped config that tells any fresh Claude Code session to follow the skill rules whenever it creates or edits pages in the `docs/` directory. No explicit invocation needed — the agent picks up the rules automatically and applies them while drafting.
 
-Demo: open a fresh `claude` session, ask it to draft a new guide page. It finds `docs/CLAUDE.md`, checks its own draft against all 8 Blockers proactively, and passes on the first try. Same rules, zero extra steps.
+Demo: open a fresh `claude` session, ask it to draft a new guide page. It finds `docs/CLAUDE.md`, checks its own draft against all 8 Blockers proactively, and passes. Same rules, zero extra steps.
 
 ---
 
@@ -115,12 +115,12 @@ The skill works immediately for anyone with Claude Code installed in this repo �
 
 | Metric | Value |
 |--------|-------|
-| Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
-| Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
+| Vale flags on 10 writer-approved pages | 31 (1 real issue — a typo) |
 | Skill flags on same 10 pages | 0 |
 | Pre-existing Blockers found (bonus) | 1 (CodeBlock import in production `identity/grants.mdx`) |
-| Live Action cost | $0.20 / ~81 seconds |
-| Cost per 50 PRs/year | ~$10 |
+| Cost per PR review | ~$0.20 (~81 seconds) |
+| Drafting with Claude Code | No API cost |
+| Cost at 100 reviews a year | ~$20 |
 
 ¹ TS tab label rule confirmed and restored after checking with the team. `TypeScript/NodeJS` is the current standard; `TypeScript/JavaScript` is the legacy label. Rule reinstated as a Blocker; Notion doc needs updating. TP count: 27 (26 from eval table + 1 PHP icon found post-eval); recall: 79% (27 of 34 in-scope violations).
 
@@ -133,14 +133,18 @@ See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-p
 ## What we learned / what's next
 
 - Mechanical style rules (missing `syncKey`, missing `wrap`, deprecated component imports) are reliable signal — 0 false positives on clean pages
-- Vale handles prose lint; the skill handles MDX structure — genuinely complementary, 0% overlap
+- On 10 writer-approved pages, Vale raised 31 flags (1 real issue — a typo); the skill raised 0. Vale checks prose and spelling; the skill checks MDX structure. Vale is mostly switched off in this project because of the noise.
 - The 2 FPs from round 2 came from one over-specified rule (icon value); softening it dropped FPs to zero
 - The eval revealed an **inconsistency in the style guide itself**: Notion showed `TypeScript/JavaScript` as the standard, but production practice had moved to `TypeScript/NodeJS` (after the open-payments-node repo was created). The team confirmed `TypeScript/NodeJS` is current; Notion needs updating. The tool surfaced a real guide inconsistency, not just contributor errors.
-- **Writing flow:** `docs/CLAUDE.md` (2 lines) causes a fresh agent to pick up all 8 rules automatically without being asked — the most surprising result. The agent drafted a compliant page and ran the skill proactively on the first try.
-- Fork PRs won't receive the API key under `pull_request` — future work with Stephan/Tadej
+- **Writing flow:** `docs/CLAUDE.md` (2 lines) causes a fresh agent to pick up all 8 rules automatically without being asked — the most surprising result. The agent checked its own draft against the skill and passed.
 - Editorial decisions (restructure the lead paragraph) are intentionally out of scope
 - **Known misses (false negatives):** unused imports (e.g. Tooltip present but unused)
-- **Skill–Notion sync:** Rules in SKILL.md match Notion manually. A production version would generate the rules section from the canonical Notion source automatically.
+
+**Next steps (priority order):**
+- Bring the skill to Rhyza and other Interledger repos
+- **Skill–Notion sync:** generate the rules section from the canonical Notion source automatically
+- **Inline suggestions:** one-click accept via the GitHub Reviews API
+- **Fork PR support:** safe trigger pattern for outside contributors (needs Stephan/Tadej)
 
 ## Style guide decisions (resolved during hackathon)
 
