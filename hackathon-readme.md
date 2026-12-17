@@ -96,20 +96,26 @@ The skill works immediately for anyone with Claude Code installed in this repo �
 
 ## Eval results summary
 
+| Metric | Eval set (9 pairs, tuned on) | Held-out (6 files, never seen) |
+|--------|:--:|:--:|
+| Files reviewed | 9 | 6 |
+| True positives | 27 ¹ | 0 ² |
+| Recall | 79% (27 of 34) | N/A ² |
+| False positives | 0 | 0 |
+| FP rate | 0% | 0% |
+
 | Metric | Value |
 |--------|-------|
-| Eval pairs | 9 |
-| True positives | 27 ¹ |
-| Recall | 79% (27 of 34 in-scope violations caught) ¹ |
-| False positives (eval set, tuned on) | 0 |
-| False positives (held-out set, Thu) | TBD |
 | Vale overlap | 0% — all catches are MDX-structural; Vale can't see these |
 | Vale flags on 10 clean pages | 31 (5 errors, 4 warnings, 22 suggestions) |
 | Skill flags on same 10 pages | 0 |
+| Pre-existing Blockers found (bonus) | 1 (CodeBlock import in production `identity/grants.mdx`) |
 | Live Action cost | $0.20 / ~81 seconds |
 | Cost per 50 PRs/year | ~$10 |
 
 ¹ TS tab label rule confirmed and restored after checking with the team. `TypeScript/NodeJS` is the current standard; `TypeScript/JavaScript` is the legacy label. Rule reinstated as a Blocker; Notion doc needs updating. TP count: 27 (26 from eval table + 1 PHP icon found post-eval); recall: 79% (27 of 34 in-scope violations).
+
+² Held-out TPs are 0 because none of the three held-out PRs introduced structural MDX violations — this is correct behavior, not a miss. The skill passed cleanly on all 6 files. As a bonus, it surfaced a pre-existing `CodeBlock` import in a production identity page that every human reviewer had missed. See [eval/scoring/held-out.md](eval/scoring/held-out.md) for full detail.
 
 See [eval/scoring/round-2.md](eval/scoring/round-2.md) and [eval/scoring/clean-pages-scan.md](eval/scoring/clean-pages-scan.md) for full details.
 
