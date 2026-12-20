@@ -1,6 +1,6 @@
 ---
 title: Security
-lastUpdated: 2026-12-19
+lastUpdated: 2026-12-20
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -23,7 +23,7 @@ FSPs are responsible for the verification side of all three mechanisms. Failure 
 
 Every request a client sends to an FSP's authorization or resource server is signed using the <LinkOut href='https://www.rfc-editor.org/info/rfc9635/#section-7.3.1'>HTTP message signatures</LinkOut> profile defined by GNAP. Clients currently sign with the Ed25519 variant of EdDSA.
 
-For every signed incoming request, FSPs must:
+Clients currently publish Ed25519 keys and send one signature. An FSP that adopts this signature verification keeps accepting those requests. Before a client publishes another key type, the FSP reader must follow these checks. For every signed incoming request, FSPs must:
 
 1. Read each member of the `Signature-Input` header to identify its `keyId` and the list of covered components.
 2. Reconstruct the signature base from those components exactly as the client did.
@@ -51,7 +51,7 @@ The client's grant request body includes `client.walletAddress`. FSPs must provi
 1. Extracts the client's domain from the wallet address.
 2. Issues a `GET` to `{walletAddress}/jwks.json` to retrieve the client's key registry.
 3. Locates the key whose `kid` matches the `keyId` in the `Signature-Input` header.
-4. Selects the verification algorithm from the key's `alg`, `kty`, and `crv`. An Ed25519 key uses `EdDSA`, `OKP`, and `Ed25519`. Keys of a type the FSP does not support are skipped.
+4. Selects the verification algorithm from the key's `alg`, `kty`, and `crv`. An Ed25519 key uses `EdDSA`, `OKP`, and `Ed25519`. An FSP reader that has adopted this behavior skips keys of a type it does not support.
 5. Binds the resolved key to the grant. On subsequent requests against the same grant, the authorization server fetches the bound key from the grant's stored domain rather than the request body.
 
 FSPs are responsible for keeping the hosted JWKS in sync with client key lifecycle events such as key rotation and key revocation.

@@ -1,6 +1,6 @@
 ﻿---
 title: Firmas de mensajes HTTP
-lastUpdated: 2026-12-19
+lastUpdated: 2026-12-20
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -106,4 +106,4 @@ Signature: sig1=:EiCdZMbyXj6pN59g+mh3mY/Q6DlSBrCL7CJM4OZ550+d2MZhfdDKrOJU/ugeRdw
 Los mensajes HTTP pueden contener varias firmas, cada una con una etiqueta exclusiva. Si es necesario, se pueden generar firmas distintas usando diferentes algoritmos de firma.
 :::
 
-Un verificador ignora una firma cuyo `keyid` es desconocido o cuyo tipo de clave no admite. Si una firma que el verificador comprueba no es válida, la solicitud se rechaza. La solicitud se acepta solo cuando al menos una firma es válida.
+Un verificador que admite más de una firma ignora una firma cuyo `keyid` es desconocido o cuyo tipo de clave no admite. Si una firma que el verificador comprueba no es válida, la solicitud se rechaza. La solicitud se acepta solo cuando al menos una firma comprobada es válida. Los clientes actuales envían una sola firma Ed25519.

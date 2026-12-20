@@ -1,6 +1,6 @@
 ---
 title: Client keys
-lastUpdated: 2026-12-19
+lastUpdated: 2026-12-20
 ---
 
 import {
@@ -50,7 +50,7 @@ The key registry must expose public keys in the form of JSON Web Key Sets (JWKS)
 
 Additionally, an Ed25519 key must contain the `x` and `kid` (key ID) fields for the specific client to identify itself in a signature.
 
-A JWKS document may also contain keys of a type the reader does not support. Readers skip those keys and continue with the keys they can use. One unknown key does not make the rest of the document unusable.
+A JWKS document may also contain keys of a type the reader does not support. Readers that have adopted this behavior skip those keys and continue with the keys they can use. One unknown key does not make the rest of the document unusable. Clients currently publish Ed25519 keys. A malformed Ed25519 key remains an error.
 
 ```json title="Example: https://wallet.example.com/alice/jwks.json"
 {

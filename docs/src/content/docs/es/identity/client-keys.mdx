@@ -1,6 +1,6 @@
 ﻿---
 title: Claves de cliente
-lastUpdated: 2026-12-19
+lastUpdated: 2026-12-20
 ---
 
 import {
@@ -50,7 +50,7 @@ El registro de claves debe exponer las claves públicas en formato de conjuntos 
 
 Además, una clave Ed25519 debe incluir los campos `x` y `kid` (identificador de clave) para que el cliente pueda identificarse en una firma.
 
-Un documento JWKS también puede contener claves de un tipo que el lector no admite. Los lectores omiten esas claves y siguen con las claves que sí pueden usar. Una clave desconocida no inutiliza el resto del documento.
+Un documento JWKS también puede contener claves de un tipo que el lector no admite. Los lectores que han adoptado este comportamiento omiten esas claves y siguen con las claves que sí pueden usar. Una clave desconocida no inutiliza el resto del documento. Los clientes publican actualmente claves Ed25519. Una clave Ed25519 mal formada sigue siendo un error.
 
 ```json title="Ejemplo: https://wallet.example.com/alice/jwks.json"
 {
