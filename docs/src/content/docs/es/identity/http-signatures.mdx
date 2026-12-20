@@ -1,6 +1,6 @@
 ﻿---
 title: Firmas de mensajes HTTP
-lastUpdated: 2026-11-02
+lastUpdated: 2026-12-19
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -24,8 +24,10 @@ Parte de cómo los sistemas compatibles con Open Payments controlan el acceso a 
 
 ## Algoritmos de firma
 
-Para generar firmas de mensajes, las API de Open Payments implementan la variante **Ed25519** del EdDSA (Algoritmo de firma digital de curva de Edwards).
+Para generar firmas de mensajes, los clientes de Open Payments usan actualmente la variante **Ed25519** del EdDSA (Algoritmo de firma digital de curva de Edwards).
 EdDSA es un algoritmo criptográfico de curva elíptica que ofrece ventajas sobre generaciones anteriores de algoritmos de criptografía de claves públicas.
+
+Un verificador selecciona el algoritmo a partir de la clave pública nombrada por el `keyid` de la firma, usando el `alg`, el `kty` y el `crv` de esa clave. El algoritmo no se toma solo de la solicitud. Si `Signature-Input` incluye un parámetro `alg`, ese parámetro debe coincidir con el algoritmo de la clave.
 
 Las principales ventajas de este algoritmo de firma digital incluyen:
 
@@ -103,3 +105,5 @@ Signature: sig1=:EiCdZMbyXj6pN59g+mh3mY/Q6DlSBrCL7CJM4OZ550+d2MZhfdDKrOJU/ugeRdw
 :::note
 Los mensajes HTTP pueden contener varias firmas, cada una con una etiqueta exclusiva. Si es necesario, se pueden generar firmas distintas usando diferentes algoritmos de firma.
 :::
+
+Un verificador ignora una firma cuyo `keyid` es desconocido o cuyo tipo de clave no admite. Si una firma que el verificador comprueba no es válida, la solicitud se rechaza. La solicitud se acepta solo cuando al menos una firma es válida.

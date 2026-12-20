@@ -1,6 +1,6 @@
 ---
 title: Seguridad
-lastUpdated: 2026-11-02
+lastUpdated: 2026-12-19
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -21,17 +21,18 @@ Los FSP son responsables de la parte de verificación de los tres mecanismos. Si
 
 ## Validación de firmas HTTP
 
-Cada solicitud que un cliente envía al servidor de autorización o al servidor de recursos de un FSP se firma utilizando el perfil de <LinkOut href='https://www.rfc-editor.org/info/rfc9635/#section-7.3.1'>firmas de mensajes HTTP</LinkOut> definido por GNAP, con la variante Ed25519 de EdDSA.
+Cada solicitud que un cliente envía al servidor de autorización o al servidor de recursos de un FSP se firma utilizando el perfil de <LinkOut href='https://www.rfc-editor.org/info/rfc9635/#section-7.3.1'>firmas de mensajes HTTP</LinkOut> definido por GNAP. Los clientes firman actualmente con la variante Ed25519 de EdDSA.
 
 Para cada solicitud entrante firmada, los FSP deben:
 
-1. Leer el encabezado `Signature-Input` para identificar el `keyId` y la lista de componentes cubiertos.
+1. Leer cada miembro del encabezado `Signature-Input` para identificar su `keyId` y la lista de componentes cubiertos.
 2. Reconstruir la base de la firma a partir de esos componentes exactamente como lo hizo el cliente.
 3. Resolver la clave pública del cliente (consulte [Resolución de claves del cliente](#resolución-de-claves-del-cliente) a continuación).
-4. Verificar el encabezado `Signature` comparándolo con la base de la firma reconstruida mediante esa clave pública y Ed25519.
-5. Rechazar la solicitud si se cumple alguna de las siguientes condiciones:
+4. Verificar el miembro correspondiente de `Signature` comparándolo con la base de la firma reconstruida mediante esa clave pública y el algoritmo de la clave. Si `Signature-Input` incluye `alg`, debe coincidir con la clave.
+5. Ignorar una firma cuyo `keyId` es desconocido o cuyo tipo de clave el FSP no admite. Rechazar la solicitud si se cumple alguna de las siguientes condiciones:
    - Faltan componentes obligatorios (método, URI de destino, resumen del contenido, cuando corresponda, encabezado de autorización, cuando corresponda).
-   - La firma no se valida.
+   - Una firma que el FSP comprueba no se valida.
+   - Ninguna firma es válida.
    - La firma es más antigua que la antigüedad máxima que permite el FSP.
    - El encabezado `Content-Digest` está presente, pero no coincide con el cuerpo de la solicitud.
 
@@ -50,7 +51,7 @@ El cuerpo de la solicitud de concesión del cliente incluye `client.walletAddres
 1. Extrae el dominio del cliente de la wallet address.
 2. Realiza una solicitud `GET` a `{walletAddress}/jwks.json` para obtener el registro de claves del cliente.
 3. Localiza la clave cuyo `kid` coincide con el `keyId` en el encabezado `Signature-Input`.
-4. Confirma que la clave utilice el algoritmo esperado (`EdDSA`), el tipo de clave (`OKP`) y la curva (`Ed25519`).
+4. Selecciona el algoritmo de verificación a partir del `alg`, el `kty` y el `crv` de la clave. Una clave Ed25519 usa `EdDSA`, `OKP` y `Ed25519`. Se omiten las claves de un tipo que el FSP no admite.
 5. Vincula la clave resuelta con la concesión. En solicitudes posteriores asociadas a la misma concesión, el servidor de autorización obtiene la clave vinculada desde el dominio almacenado de la concesión en lugar de obtenerla del cuerpo de la solicitud.
 
 Los FSP son responsables de mantener el JWKS alojado sincronizado con los eventos del ciclo de vida de las claves del cliente, como la rotación y la revocación de claves.

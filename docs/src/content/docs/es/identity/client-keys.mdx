@@ -1,6 +1,6 @@
 ﻿---
 title: Claves de cliente
-lastUpdated: 2026-11-02
+lastUpdated: 2026-12-19
 ---
 
 import {
@@ -38,7 +38,7 @@ La identidad dirigida solo es compatible con ciertas concesiones no interactivas
 
 ### Estructura del registro
 
-El registro de claves debe exponer las claves públicas en formato de conjuntos de claves web en JSON (JWKS). Las claves deben generarse con el algoritmo `Ed25519` y el documento JWKS resultante debe contener los siguientes campos y valores.
+El registro de claves debe exponer las claves públicas en formato de conjuntos de claves web en JSON (JWKS). Las claves que se usan hoy para firmar se generan con el algoritmo `Ed25519`, y una clave Ed25519 del documento JWKS contiene los siguientes campos y valores. Cada clave debe incluir `kid` y `alg`, y no debe incluir miembros de clave privada.
 
 ```
 {
@@ -48,7 +48,9 @@ El registro de claves debe exponer las claves públicas en formato de conjuntos 
 }
 ```
 
-Además, el documento debe incluir los campos `x` y `kid` (identificador de clave) para que el cliente pueda identificarse en una firma.
+Además, una clave Ed25519 debe incluir los campos `x` y `kid` (identificador de clave) para que el cliente pueda identificarse en una firma.
+
+Un documento JWKS también puede contener claves de un tipo que el lector no admite. Los lectores omiten esas claves y siguen con las claves que sí pueden usar. Una clave desconocida no inutiliza el resto del documento.
 
 ```json title="Ejemplo: https://wallet.example.com/alice/jwks.json"
 {
