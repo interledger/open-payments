@@ -5,7 +5,8 @@ import {
   SPEC_FILES,
   SPEC_TITLES,
   listOperations,
-  operationUrl
+  operationUrl,
+  scalarUrl
 } from '../lib/api-operations.js'
 
 interface Props {
@@ -16,7 +17,10 @@ interface Props {
 const { title, lang = 'en' } = Astro.props
 
 // Without JavaScript, Scalar renders nothing. Point readers and crawlers to
-// the static page of each operation instead.
+// the static page of each operation instead. Each list item carries the id of
+// the operation's Scalar hash, so a docs link such as /apis/#tag/quote/POST/quotes
+// lands on (and highlights) the matching entry. Browsers don't parse <noscript>
+// content when JavaScript runs, so these ids never clash with Scalar's.
 const operations = listOperations()
 const prefix = lang === 'es' ? '/es' : ''
 const serverGroups = SPEC_FILES.map((file) => ({
@@ -82,7 +86,7 @@ const serverGroups = SPEC_FILES.map((file) => ({
               <h2>{group.title}</h2>
               <ul>
                 {group.operations.map((o) => (
-                  <li>
+                  <li id={scalarUrl(o).split('#')[1]}>
                     <a href={prefix + operationUrl(o)}>
                       <code>{o.method.toUpperCase()}</code> {o.summary}
                     </a>
@@ -173,6 +177,15 @@ const serverGroups = SPEC_FILES.map((file) => ({
 
   .op-noscript a {
     color: inherit;
+  }
+
+  .op-noscript li:target {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--op-header-bg);
+    outline: 2px solid var(--op-header-border);
+    font-weight: 600;
   }
 
   #app {
