@@ -1,6 +1,6 @@
 ﻿---
 title: Get an outgoing payment grant for future payments
-lastUpdated: 2026-12-21
+lastUpdated: 2026-12-02
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -32,19 +32,15 @@ For this guide, you'll assume the role of an app developer. The guide explains h
 ## Endpoints
 
 - <Badge text="GET" variant="note" />
-  <LinkOut href="/apis/wallet-address-server/operations/get-wallet-address/">
-    Get Wallet Address
-  </LinkOut>
+  <LinkOut href="/apis/#tag/wallet-address/GET/">Get Wallet Address</LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="/apis/auth-server/operations/post-request/">
-    Grant Request
-  </LinkOut>
+  <LinkOut href="/apis/#tag/grant/POST/">Grant Request</LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="/apis/auth-server/operations/post-continue/">
+  <LinkOut href="/apis/#tag/grant/POST/continue/%7Bid%7D">
     Grant Continuation Request
   </LinkOut>
 - <Badge text="GET" variant="note" />
-  <LinkOut href="/apis/resource-server/operations/get-outgoing-payment-grant/">
+  <LinkOut href="/apis/#tag/outgoing-payment/GET/outgoing-payment-grant">
     Get Spent Amounts for Current Outgoing Payment Grant
   </LinkOut>
 
@@ -52,7 +48,7 @@ For this guide, you'll assume the role of an app developer. The guide explains h
 
 ### 1. Get wallet address information
 
-Let's assume your user saved their wallet address in their account profile when setting up your app. Call the <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/wallet-address-server/operations/get-wallet-address/).
+Let's assume your user saved their wallet address in their account profile when setting up your app. Call the <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/#tag/wallet-address/GET/).
 
 <GetWalletAddress />
 
@@ -73,7 +69,7 @@ Let's assume your user saved their wallet address in their account profile when 
 
 ### 2. Request an interactive outgoing payment grant
 
-Use the authorization server information received in the previous step to call the <Badge text="POST" variant="success" /> [Grant Request API](/apis/auth-server/operations/post-request/).
+Use the authorization server information received in the previous step to call the <Badge text="POST" variant="success" /> [Grant Request API](/apis/#tag/grant/POST/).
 
 This call obtains a token that allows your app to request outgoing payment resources be created on your user's wallet account.
 
@@ -134,7 +130,7 @@ In our example, we're assuming the IdP the user interacted with has a user inter
 In a scenario where a user interface isn't available, consider implementing a polling mechanism to check for the completion of the interaction.
 :::
 
-Call the <Badge text="POST" variant="success" /> [Grant Continuation Request API](/apis/auth-server/operations/post-continue/). This call requests an access token that allows your app to request outgoing payment resources be created on the user's wallet account.
+Call the <Badge text="POST" variant="success" /> [Grant Continuation Request API](/apis/#tag/grant/POST/continue/%7Bid%7D). This call requests an access token that allows your app to request outgoing payment resources be created on the user's wallet account.
 
 Issue the request to the `continue.uri` provided in the initial outgoing payment grant response (Step 2).
 
@@ -171,7 +167,7 @@ Include the `interact_ref` returned in the redirect URI's query parameters.
 
 ### 6. Get the outgoing payment grant's spent amounts
 
-You can provide your user with information about how much they have left to spend by calling the <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/apis/resource-server/operations/get-outgoing-payment-grant/).
+You can provide your user with information about how much they have left to spend by calling the <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/apis/#tag/outgoing-payment/GET/outgoing-payment-grant).
 
 The API uses the access token returned in the grant continuation response from Step 5. Since the outgoing payment grant is for an interval (three months), the API will only return the amounts for the current interval.
 

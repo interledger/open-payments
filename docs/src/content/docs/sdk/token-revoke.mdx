@@ -1,6 +1,6 @@
 ---
 title: Revoke an access token
-lastUpdated: 2026-12-21
+lastUpdated: 2026-11-25
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -15,7 +15,7 @@ import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
 
-The [Revoke Access Token API](/apis/auth-server/operations/delete-token/) lets you request an access token be invalidated for all purposes. If, for example, a user indicates to a client that they no longer want the client to have access to something, the client can request the associated token be revoked.
+The [Revoke Access Token API](/apis/#tag/token/DELETE/token/%7Bid%7D) lets you request an access token be invalidated for all purposes. If, for example, a user indicates to a client that they no longer want the client to have access to something, the client can request the associated token be revoked.
 
 The code snippets below let an authorized client call a management endpoint to revoke a specified access token.
 
@@ -228,6 +228,6 @@ await client.RevokeTokenAsync(
 
 ## References
 
-- [Auth server API reference](/apis/auth-server/operations/delete-token/)
+- [Auth server API reference](/apis/#tag/token/DELETE/token/%7Bid%7D)
 - [Relationship between grants and access tokens](/concepts/auth/#relationship-between-grants-and-access-tokens)
 - [Authorization server implementation for financial service providers](/implement/auth-server)

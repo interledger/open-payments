@@ -5,15 +5,10 @@ import {
   SPEC_FILES,
   SPEC_SERVERS,
   loadSpec,
-  operationUrl,
-  serverSlug,
-  toSentenceCase,
-  type SpecFile
+  toSentenceCase
 } from './api-operations.js'
 
 export { SPEC_FILES }
-
-const SITE = 'https://openpayments.dev'
 
 // OpenAPIV3_1.TagObject doesn't model vendor extensions, but 'x-displayName'
 // is a real, legal OpenAPI extension key that Scalar reads for sidebar labels.
@@ -67,35 +62,15 @@ function mergeTags(
 // This has to sit on the operation rather than the path, because `/` is a
 // grant request on the authorization server for POST and a wallet address
 // lookup on the wallet address server for GET.
-//
-// Each operation also links to its static reference page through
-// `externalDocs`, which Scalar shows on the operation. The link is absolute
-// because the merged spec is also published as a file under /openapi/.
-function mergePaths(
-  ...specs: { file: SpecFile; doc: OpenAPIV3_1.Document }[]
-): OpenAPIV3_1.PathsObject {
+function mergePaths(...docs: OpenAPIV3_1.Document[]): OpenAPIV3_1.PathsObject {
   const result: OpenAPIV3_1.PathsObject = {}
-  for (const { file, doc } of specs) {
-    const { paths, servers } = doc
+  for (const { paths, servers } of docs) {
     for (const [path, item] of Object.entries(paths ?? {})) {
       const scoped: OpenAPIV3_1.PathItemObject = { ...item }
-      for (const method of HTTP_METHODS) {
-        const op = scoped[method]
-        if (!op) continue
-        scoped[method] = {
-          ...op,
-          ...(servers?.length && { servers }),
-          ...(op.operationId && {
-            externalDocs: {
-              description: 'Reference page',
-              url:
-                SITE +
-                operationUrl({
-                  server: serverSlug(file),
-                  operationId: op.operationId
-                })
-            }
-          })
+      if (servers?.length) {
+        for (const method of HTTP_METHODS) {
+          const op = scoped[method]
+          if (op) scoped[method] = { ...op, servers }
         }
       }
       result[path] = { ...(result[path] ?? {}), ...scoped }
@@ -167,13 +142,12 @@ function mergeComponents(
 }
 
 export function buildMergedSpec(): OpenAPIV3_1.Document {
-  const specs = SPEC_FILES.map((file) => {
+  const [auth, resource, wallet] = SPEC_FILES.map((file) => {
     const doc = loadSpec(file)
     // See SPEC_SERVERS: one server per spec until the specs carry one.
     doc.servers = SPEC_SERVERS[file]
-    return { file, doc }
+    return doc
   })
-  const [auth, resource, wallet] = specs.map(({ doc }) => doc)
 
   return {
     openapi: '3.1.0',
@@ -195,7 +169,7 @@ export function buildMergedSpec(): OpenAPIV3_1.Document {
     // it came from, and a document-level list would only add a control on the
     // introduction that changes nothing.
     tags: mergeTags(auth, resource, wallet),
-    paths: sentenceCaseSummaries(mergePaths(...specs)),
+    paths: sentenceCaseSummaries(mergePaths(auth, resource, wallet)),
     components: mergeComponents(auth, resource, wallet)
   }
 }

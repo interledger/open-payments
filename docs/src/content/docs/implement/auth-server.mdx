@@ -78,7 +78,7 @@ FSPs must support:
 - **Rotation**: The client may request a new access token bound to the same grant. The authorization server issues a new token and invalidates the previous one. Tokens bound to grants that have themselves expired must not be rotatable.
 - **Revocation**: The client (or, in some flows, the resource owner) may revoke an access token. After revocation, the resource server must reject any subsequent use of the token. If tokens are validated locally at the resource server, the authorization server must propagate revocation quickly enough that stale tokens cannot be used for unauthorized operations.
 
-The relevant client-facing endpoints are <LinkOut href='/apis/auth-server/operations/post-token/'>Rotate access token</LinkOut> and <LinkOut href='/apis/auth-server/operations/delete-token/'>Revoke access token</LinkOut>.
+The relevant client-facing endpoints are <LinkOut href='/apis/#tag/token/POST/token/%7Bid%7D'>Rotate access token</LinkOut> and <LinkOut href='/apis/#tag/token/DELETE/token/%7Bid%7D'>Revoke access token</LinkOut>.
 
 ## Token validation for the resource server
 

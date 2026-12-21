@@ -1,6 +1,6 @@
 ---
 title: Get a quote
-lastUpdated: 2026-12-21
+lastUpdated: 2026-12-05
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -15,7 +15,7 @@ import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
 
-The [Get a Quote API](/apis/resource-server/operations/get-quote/) lets you get the latest details for a quote resource. For example, its state (whether it's valid or expired), the total amount that the recipient should receive, and the total amount to be debited from the sender.
+The [Get a Quote API](/apis/#tag/quote/GET/quotes/%7Bid%7D) lets you get the latest details for a quote resource. For example, its state (whether it's valid or expired), the total amount that the recipient should receive, and the total amount to be debited from the sender.
 
 The code snippets below let an authorized client receive the state and other details of a specific quote.
 
@@ -252,5 +252,5 @@ IO.inspect(OpenPayments.Types.Quote.to_map(quote), label: "QUOTE")
 
 ## References
 
-- [Resource server API reference](/apis/resource-server/operations/get-quote/)
+- [Resource server API reference](/apis/#tag/quote/GET/quotes/%7Bid%7D)
 - [Quote resource](/concepts/resources/#quote)

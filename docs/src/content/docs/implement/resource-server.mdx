@@ -15,7 +15,7 @@ An FSP's resource server hosts three sets of APIs, one per resource type. For ea
 
 ### incoming-payment
 
-When the resource server receives a <LinkOut href='/apis/resource-server/operations/create-incoming-payment/'>Create Incoming Payment</LinkOut> request, it must:
+When the resource server receives a <LinkOut href='/apis/#tag/incoming-payment/POST/incoming-payments'>Create Incoming Payment</LinkOut> request, it must:
 
 - Generate unique payment details that the sender's FSP will use to address payments to this incoming payment.
 - Persist the incoming payment resource so it can be retrieved, listed, and completed via subsequent API calls.
@@ -23,11 +23,11 @@ When the resource server receives a <LinkOut href='/apis/resource-server/operati
 
 If the request specifies an `incomingAmount`, the resource server must enforce it as a maximum total. One or more payments can be associated with the incoming payment, but the sum across them must not exceed `incomingAmount`. The resource server should mark the incoming payment as completed once the running total reaches the cap.
 
-If `incomingAmount` is absent, the resource server cannot determine completion on its own. It must accept payments until a client issues a <LinkOut href='/apis/resource-server/operations/complete-incoming-payment/'>Complete an Incoming Payment</LinkOut> request, or until the incoming payment expires. FSPs can define an expiration window. The `expiresAt` must be returned to the client in such cases so that the client knows when the resource will stop accepting payments.
+If `incomingAmount` is absent, the resource server cannot determine completion on its own. It must accept payments until a client issues a <LinkOut href='/apis/#tag/incoming-payment/POST/incoming-payments/%7Bid%7D/complete'>Complete an Incoming Payment</LinkOut> request, or until the incoming payment expires. FSPs can define an expiration window. The `expiresAt` must be returned to the client in such cases so that the client knows when the resource will stop accepting payments.
 
 ### quote
 
-When the resource server receives a <LinkOut href='/apis/resource-server/operations/create-quote/'>Create a Quote</LinkOut> request, it must:
+When the resource server receives a <LinkOut href='/apis/#tag/quote/POST/quotes'>Create a Quote</LinkOut> request, it must:
 
 - Compute the `debitAmount`, `receiveAmount`, and fee for the requested payment, including any applicable exchange rate when the sender's and recipient's wallet addresses use different `assetCode` values.
 - Commit to deliver the quoted `receiveAmount` to the recipient's FSP if an outgoing payment is created against the quote within the quote's validity window.
@@ -38,7 +38,7 @@ A quote represents a binding commitment from the sender's FSP. If the sender's F
 
 ### outgoing-payment
 
-When the resource server receives a <LinkOut href='/apis/resource-server/operations/create-outgoing-payment/'>Create Outgoing Payment</LinkOut> request, it must:
+When the resource server receives a <LinkOut href='/apis/#tag/outgoing-payment/POST/outgoing-payments'>Create Outgoing Payment</LinkOut> request, it must:
 
 - Validate that the access token presented carries a grant that authorizes this specific outgoing payment, including the limits collected during the interactive consent flow.
 - If a `quoteId` is present, look up the quote, confirm it has not expired, and use the quoted amounts.

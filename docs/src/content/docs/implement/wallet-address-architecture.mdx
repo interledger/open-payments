@@ -46,7 +46,7 @@ Each field is part of the FSP's externally observable contract:
 - `authServer`: The grant endpoint URI of the authorization server that issues tokens for this wallet address. Clients send all grant requests here.
 - `resourceServer`: The base URL of the resource server that hosts the `incoming-payment`, `quote`, and `outgoing-payment` resources for this wallet address.
 
-The full request and response schema is defined by the <LinkOut href='/apis/wallet-address-server/operations/get-wallet-address/'>wallet address server API</LinkOut>. FSPs must also expose the keys bound to a wallet address. Refer to <LinkOut href='/apis/wallet-address-server/operations/get-wallet-address-keys/'>Get keys bound to wallet address</LinkOut>.
+The full request and response schema is defined by the <LinkOut href='/apis/#tag/wallet-address/GET/'>wallet address server API</LinkOut>. FSPs must also expose the keys bound to a wallet address. Refer to <LinkOut href='/apis/#tag/wallet-address/GET/jwks.json'>Get keys bound to wallet address</LinkOut>.
 
 ## Multi-currency considerations
 
