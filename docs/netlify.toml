@@ -5,6 +5,21 @@
 [functions]
   directory = "docs/netlify/functions"
 
+# The OpenAPI specs emitted by src/pages/openapi/[file].ts. application/yaml is
+# the registered type (RFC 9512). CORS is open so browser-based tools such as
+# Swagger Editor can load the files by URL.
+[[headers]]
+  for = "/openapi/*.yaml"
+  [headers.values]
+    Content-Type = "application/yaml; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/openapi/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+
 [dev]
   command = "pnpm exec astro dev --host --port 1104 --strictPort"
   targetPort = 1104

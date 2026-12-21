@@ -146,10 +146,16 @@ function mergeComponents(
   return merged as OpenAPIV3_1.ComponentsObject
 }
 
-export function mergeSpecs(): string {
-  const auth = load('auth-server.yaml')
-  const resource = load('resource-server.yaml')
-  const wallet = load('wallet-address-server.yaml')
+// The source specs, in the order they are merged. Also published unchanged
+// under /openapi/ (see src/pages/openapi/[file].ts).
+export const SPEC_FILES = [
+  'auth-server.yaml',
+  'resource-server.yaml',
+  'wallet-address-server.yaml'
+] as const
+
+export function buildMergedSpec(): OpenAPIV3_1.Document {
+  const [auth, resource, wallet] = SPEC_FILES.map(load)
 
   // One server per spec, agreed with Max on 2026-09-28. The specs list several
   // each, which read as examples rather than deployments, and the extras only
@@ -159,7 +165,7 @@ export function mergeSpecs(): string {
   resource.servers = [{ url: 'https://ilp.interledger-test.dev' }]
   wallet.servers = [{ url: 'https://ilp.interledger-test.dev/alice' }]
 
-  const merged: OpenAPIV3_1.Document = {
+  return {
     openapi: '3.1.0',
     info: {
       title: 'Open Payments API',
@@ -182,6 +188,8 @@ export function mergeSpecs(): string {
     paths: sentenceCaseSummaries(mergePaths(auth, resource, wallet)),
     components: mergeComponents(auth, resource, wallet)
   }
+}
 
-  return yaml.dump(merged, { lineWidth: -1 })
+export function mergeSpecs(): string {
+  return yaml.dump(buildMergedSpec(), { lineWidth: -1 })
 }
