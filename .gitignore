@@ -127,3 +127,6 @@ vale
 
 # Local Netlify folder
 .netlify
+
+# API reference pages generated from the specs (docs/src/lib/api-pages-integration.ts)
+docs/src/content/docs/apis/

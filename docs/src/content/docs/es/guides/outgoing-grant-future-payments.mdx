@@ -28,15 +28,19 @@ En esta guía, usted asume el rol de desarrollador de una aplicación. La guía 
 ## Puntos finales
 
 - <Badge text="GET" variant="note" />
-  <LinkOut href="/apis/#tag/wallet-address/GET/">Get Wallet Address</LinkOut>
+  <LinkOut href="/apis/wallet-address-server/operations/get-wallet-address/">
+    Get Wallet Address
+  </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="/apis/#tag/grant/POST/">Grant Request</LinkOut>
+  <LinkOut href="/apis/auth-server/operations/post-request/">
+    Grant Request
+  </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="/apis/#tag/grant/POST/continue/%7Bid%7D">
+  <LinkOut href="/apis/auth-server/operations/post-continue/">
     Grant Continuation Request
   </LinkOut>
 - <Badge text="GET" variant="note" />
-  <LinkOut href="https://openpayments.dev/apis/resource-server/operations/get-outgoing-payment-grant/">
+  <LinkOut href="/apis/resource-server/operations/get-outgoing-payment-grant/">
     Get Spent Amounts for Current Outgoing Payment Grant
   </LinkOut>
 
@@ -44,7 +48,7 @@ En esta guía, usted asume el rol de desarrollador de una aplicación. La guía 
 
 ### 1. Obtener los datos de la wallet address
 
-Supongamos que su usuario guardó su wallet address en el perfil de su cuenta al configurar la aplicación. Llame a la [Get Wallet Address API](/es/apis/#tag/wallet-address/GET/) para obtener los datos necesarios sobre la cuenta de la billetera del usuario.
+Supongamos que su usuario guardó su wallet address en el perfil de su cuenta al configurar la aplicación. Llame a la [Get Wallet Address API](/es/apis/wallet-address-server/operations/get-wallet-address/) para obtener los datos necesarios sobre la cuenta de la billetera del usuario.
 
 <GetWalletAddress />
 
@@ -65,7 +69,7 @@ Supongamos que su usuario guardó su wallet address en el perfil de su cuenta al
 
 ### 2. Solicitar una concesión de autorización interactiva para un pago saliente
 
-Utilice la información del servidor de autorización recibida en el paso anterior para llamar a la [Grant Request API](/apis/#tag/grant/POST/). El propósito de esta llamada consiste en obtener un token que permita que el cliente solicite la creación de recursos de pago saliente en la cuenta de la billetera de su usuario.
+Utilice la información del servidor de autorización recibida en el paso anterior para llamar a la [Grant Request API](/apis/auth-server/operations/post-request/). El propósito de esta llamada consiste en obtener un token que permita que el cliente solicite la creación de recursos de pago saliente en la cuenta de la billetera de su usuario.
 
 <InteractionReq />
 
@@ -163,7 +167,7 @@ Agregue la `interact_ref` devuelta en los parámetros de consulta del URI de red
 
 ### 6. Obtener los montos gastados de la concesión de autorización para pagos salientes
 
-Puede proporcionar a su usuario información sobre cuánto le queda para gastar mediante una llamada a <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/es/apis/auth-server/operations/get-outgoing-payment-grant/).
+Puede proporcionar a su usuario información sobre cuánto le queda para gastar mediante una llamada a <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/es/apis/resource-server/operations/get-outgoing-payment-grant/).
 
 La API utiliza el token de acceso devuelto en la respuesta de continuación de la concesión del paso 5. Dado que la concesión de autorización para pagos salientes es para un intervalo (tres meses), la API solo devolverá los montos para el intervalo actual.
 

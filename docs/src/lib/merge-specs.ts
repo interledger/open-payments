@@ -1,24 +1,24 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import * as yaml from 'js-yaml'
 import type { OpenAPIV3_1 } from 'openapi-types'
-import { SPEC_DIR } from './spec-dir.js'
 import { HTTP_METHODS } from './http-methods.js'
+import {
+  SPEC_FILES,
+  SPEC_SERVERS,
+  loadSpec,
+  operationUrl,
+  serverSlug,
+  toSentenceCase,
+  type SpecFile
+} from './api-operations.js'
+
+export { SPEC_FILES }
+
+const SITE = 'https://openpayments.dev'
 
 // OpenAPIV3_1.TagObject doesn't model vendor extensions, but 'x-displayName'
 // is a real, legal OpenAPI extension key that Scalar reads for sidebar labels.
 interface OverviewTagObject extends OpenAPIV3_1.TagObject {
   'x-displayName'?: string
-}
-
-function load(file: string): OpenAPIV3_1.Document {
-  return yaml.load(
-    readFileSync(resolve(SPEC_DIR, file), 'utf-8')
-  ) as OpenAPIV3_1.Document
-}
-
-function toSentenceCase(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
 }
 
 function overviewTag(
@@ -67,15 +67,35 @@ function mergeTags(
 // This has to sit on the operation rather than the path, because `/` is a
 // grant request on the authorization server for POST and a wallet address
 // lookup on the wallet address server for GET.
-function mergePaths(...docs: OpenAPIV3_1.Document[]): OpenAPIV3_1.PathsObject {
+//
+// Each operation also links to its static reference page through
+// `externalDocs`, which Scalar shows on the operation. The link is absolute
+// because the merged spec is also published as a file under /openapi/.
+function mergePaths(
+  ...specs: { file: SpecFile; doc: OpenAPIV3_1.Document }[]
+): OpenAPIV3_1.PathsObject {
   const result: OpenAPIV3_1.PathsObject = {}
-  for (const { paths, servers } of docs) {
+  for (const { file, doc } of specs) {
+    const { paths, servers } = doc
     for (const [path, item] of Object.entries(paths ?? {})) {
       const scoped: OpenAPIV3_1.PathItemObject = { ...item }
-      if (servers?.length) {
-        for (const method of HTTP_METHODS) {
-          const op = scoped[method]
-          if (op) scoped[method] = { ...op, servers }
+      for (const method of HTTP_METHODS) {
+        const op = scoped[method]
+        if (!op) continue
+        scoped[method] = {
+          ...op,
+          ...(servers?.length && { servers }),
+          ...(op.operationId && {
+            externalDocs: {
+              description: 'Reference page',
+              url:
+                SITE +
+                operationUrl({
+                  server: serverSlug(file),
+                  operationId: op.operationId
+                })
+            }
+          })
         }
       }
       result[path] = { ...(result[path] ?? {}), ...scoped }
@@ -146,24 +166,14 @@ function mergeComponents(
   return merged as OpenAPIV3_1.ComponentsObject
 }
 
-// The source specs, in the order they are merged. Also published unchanged
-// under /openapi/ (see src/pages/openapi/[file].ts).
-export const SPEC_FILES = [
-  'auth-server.yaml',
-  'resource-server.yaml',
-  'wallet-address-server.yaml'
-] as const
-
 export function buildMergedSpec(): OpenAPIV3_1.Document {
-  const [auth, resource, wallet] = SPEC_FILES.map(load)
-
-  // One server per spec, agreed with Max on 2026-09-28. The specs list several
-  // each, which read as examples rather than deployments, and the extras only
-  // widened the server picker without making any sample more useful. Drop this
-  // override once the specs themselves carry a single server.
-  auth.servers = [{ url: 'https://auth.interledger-test.dev' }]
-  resource.servers = [{ url: 'https://ilp.interledger-test.dev' }]
-  wallet.servers = [{ url: 'https://ilp.interledger-test.dev/alice' }]
+  const specs = SPEC_FILES.map((file) => {
+    const doc = loadSpec(file)
+    // See SPEC_SERVERS: one server per spec until the specs carry one.
+    doc.servers = SPEC_SERVERS[file]
+    return { file, doc }
+  })
+  const [auth, resource, wallet] = specs.map(({ doc }) => doc)
 
   return {
     openapi: '3.1.0',
@@ -185,7 +195,7 @@ export function buildMergedSpec(): OpenAPIV3_1.Document {
     // it came from, and a document-level list would only add a control on the
     // introduction that changes nothing.
     tags: mergeTags(auth, resource, wallet),
-    paths: sentenceCaseSummaries(mergePaths(auth, resource, wallet)),
+    paths: sentenceCaseSummaries(mergePaths(...specs)),
     components: mergeComponents(auth, resource, wallet)
   }
 }

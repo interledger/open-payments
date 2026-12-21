@@ -10,6 +10,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { loadEnv } from 'vite'
 import { generateApiSidebar } from './src/lib/api-sidebar.js'
+import { apiReferencePages } from './src/lib/api-pages-integration.js'
 
 const docsRoot = path.dirname(fileURLToPath(import.meta.url))
 const envFromFile = loadEnv(
@@ -51,6 +52,9 @@ export default defineConfig({
     })
   },
   integrations: [
+    // Must come before Starlight: it writes the API reference pages into the
+    // docs collection, which Starlight then builds.
+    apiReferencePages(),
     starlight({
       title: 'Open Payments',
       description:
@@ -171,6 +175,12 @@ Key terminology notes:
               paths: ['identity/**']
             },
             {
+              label: 'API reference',
+              description:
+                'One page per API operation of the authorization, resource, and wallet address servers: authorization, parameters, request and response schemas, and examples',
+              paths: ['apis/**']
+            },
+            {
               label: 'Implementing Open Payments',
               description:
                 'Guides for financial service providers (FSPs) implementing the Open Payments protocol on their own infrastructure',
@@ -181,7 +191,13 @@ Key terminology notes:
         starlightLinksValidator({
           errorOnLocalLinks: false,
           errorOnFallbackPages: false,
-          exclude: ['/apis/**', '/es/apis/**', '/openapi/**']
+          // The Scalar explorer at /apis/ is a custom page, which the validator
+          // can't check, and its #tag/... anchors only exist once Scalar runs.
+          // The static reference pages under /apis/<server>/operations/ are
+          // docs pages, so links to them are validated.
+          exclude: ({ link }) =>
+            /^\/(es\/)?apis\/?(#.*)?$/.test(link) ||
+            link.startsWith('/openapi/')
         }),
         starlightFullViewMode({
           leftSidebarEnabled: true,
@@ -586,39 +602,6 @@ Key terminology notes:
   ],
   redirects: {
     '/docs': '/overview/getting-started',
-    '/apis/wallet-address-server/operations/get-wallet-address/':
-      '/apis/#tag/wallet-address/GET/',
-    '/apis/wallet-address-server/operations/get-wallet-address-keys/':
-      '/apis/#tag/wallet-address/GET/jwks.json',
-    '/apis/resource-server/operations/create-incoming-payment/':
-      '/apis/#tag/incoming-payment/POST/incoming-payments',
-    '/apis/resource-server/operations/list-incoming-payments/':
-      '/apis/#tag/incoming-payment/GET/incoming-payments',
-    '/apis/resource-server/operations/get-incoming-payment/':
-      '/apis/#tag/incoming-payment/GET/incoming-payments/{id}',
-    '/apis/resource-server/operations/complete-incoming-payment/':
-      '/apis/#tag/incoming-payment/POST/incoming-payments/{id}/complete',
-    '/apis/resource-server/operations/create-outgoing-payment/':
-      '/apis/#tag/outgoing-payment/POST/outgoing-payments',
-    '/apis/resource-server/operations/list-outgoing-payments/':
-      '/apis/#tag/outgoing-payment/GET/outgoing-payments',
-    '/apis/resource-server/operations/get-outgoing-payment/':
-      '/apis/#tag/outgoing-payment/GET/outgoing-payments/{id}',
-    '/apis/resource-server/operations/get-outgoing-payment-grant/':
-      '/apis/#tag/outgoing-payment/GET/outgoing-payment-grant',
-    '/apis/resource-server/operations/create-quote/':
-      '/apis/#tag/quote/POST/quotes',
-    '/apis/resource-server/operations/get-quote/':
-      '/apis/#tag/quote/GET/quotes/{id}',
-    '/apis/auth-server/operations/post-request/': '/apis/#tag/grant/POST/',
-    '/apis/auth-server/operations/post-continue/':
-      '/apis/#tag/grant/POST/continue/{id}',
-    '/apis/auth-server/operations/delete-continue/':
-      '/apis/#tag/grant/DELETE/continue/{id}',
-    '/apis/auth-server/operations/post-token/':
-      '/apis/#tag/token/POST/token/{id}',
-    '/apis/auth-server/operations/delete-token/':
-      '/apis/#tag/token/DELETE/token/{id}',
     '/introduction/overview/': '/overview/getting-started',
     '/introduction/grants/': '/identity/grants/',
     '/introduction/http-signatures/': '/identity/http-signatures/',

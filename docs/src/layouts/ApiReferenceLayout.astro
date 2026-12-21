@@ -1,6 +1,12 @@
 ---
 import ThemeSync from '../components/ThemeSync.astro'
 import ApiReferenceHeader from '../components/ApiReferenceHeader.astro'
+import {
+  SPEC_FILES,
+  SPEC_TITLES,
+  listOperations,
+  operationUrl
+} from '../lib/api-operations.js'
 
 interface Props {
   title: string
@@ -8,6 +14,15 @@ interface Props {
 }
 
 const { title, lang = 'en' } = Astro.props
+
+// Without JavaScript, Scalar renders nothing. Point readers and crawlers to
+// the static page of each operation instead.
+const operations = listOperations()
+const prefix = lang === 'es' ? '/es' : ''
+const serverGroups = SPEC_FILES.map((file) => ({
+  title: SPEC_TITLES[file],
+  operations: operations.filter((o) => o.file === file)
+}))
 ---
 
 <!doctype html>
@@ -54,6 +69,30 @@ const { title, lang = 'en' } = Astro.props
   <body>
     <ApiReferenceHeader lang={lang} />
     <div id="app">
+      <noscript>
+        <main class="op-noscript">
+          <h1>{lang === 'es' ? 'Referencia de la API' : 'API reference'}</h1>
+          <p>
+            {lang === 'es'
+              ? 'El explorador interactivo necesita JavaScript. Cada operación también tiene su propia página:'
+              : 'The interactive explorer needs JavaScript. Each operation also has a page of its own:'}
+          </p>
+          {serverGroups.map((group) => (
+            <section>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.operations.map((o) => (
+                  <li>
+                    <a href={prefix + operationUrl(o)}>
+                      <code>{o.method.toUpperCase()}</code> {o.summary}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </main>
+      </noscript>
       <slot />
     </div>
   </body>
@@ -122,6 +161,18 @@ const { title, lang = 'en' } = Astro.props
       system-ui,
       -apple-system,
       sans-serif;
+  }
+
+  .op-noscript {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem var(--op-header-pad-x);
+    color: var(--op-header-text);
+    line-height: 1.6;
+  }
+
+  .op-noscript a {
+    color: inherit;
   }
 
   #app {

@@ -17,7 +17,7 @@ import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
 
-The [Get an Incoming Payment API](/apis/#tag/incoming-payment/GET/incoming-payments/%7Bid%7D) lets you get the latest state of an incoming payment resource.
+The [Get an Incoming Payment API](/apis/resource-server/operations/get-incoming-payment/) lets you get the latest state of an incoming payment resource.
 
 Using the ID of the payment resource, a client can determine whether the payment is active, pending payment, or complete, and get the value of the amount received.
 
@@ -375,5 +375,5 @@ IO.inspect(OpenPayments.Types.PublicIncomingPayment.to_map(incoming_payment), la
 
 ## References
 
-- [Resource server API reference](/apis/#tag/incoming-payment/GET/incoming-payments/%7Bid%7D)
+- [Resource server API reference](/apis/resource-server/operations/get-incoming-payment/)
 - [Incoming payment resource](/concepts/resources/#incoming-payment)

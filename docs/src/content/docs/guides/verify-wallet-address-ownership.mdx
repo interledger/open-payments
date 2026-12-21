@@ -31,15 +31,15 @@ The guide explains how to verify that a new user has access to the wallet addres
 ## Endpoints
 
 - <Badge text="GET" variant="note" />
-  <LinkOut href="https://openpayments.dev/apis/wallet-address-server/operations/get-wallet-address/">
+  <LinkOut href="/apis/wallet-address-server/operations/get-wallet-address/">
     Get Wallet Address
   </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="https://openpayments.dev/apis/auth-server/operations/post-request/">
+  <LinkOut href="/apis/auth-server/operations/post-request/">
     Grant Request
   </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="https://openpayments.dev/apis/auth-server/operations/post-continue/">
+  <LinkOut href="/apis/auth-server/operations/post-continue/">
     Grant Continuation Request
   </LinkOut>
 
@@ -47,7 +47,7 @@ The guide explains how to verify that a new user has access to the wallet addres
 
 ### 1. Get wallet address information
 
-First, call the <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/wallet-address-server/operations/get-wallet-address) for the user's provided wallet address.
+First, call the <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/wallet-address-server/operations/get-wallet-address/) for the user's provided wallet address.
 
 <GetWalletAddress />
 
@@ -68,7 +68,7 @@ First, call the <Badge text="GET" variant="note" /> [Get Wallet Address API](/ap
 
 ### 2. Request an interactive outgoing payment grant
 
-Use the authorization server information received in the previous step to call the <Badge text="POST" variant="success" /> [Grant Request API](/apis/auth-server/operations/post-request).
+Use the authorization server information received in the previous step to call the <Badge text="POST" variant="success" /> [Grant Request API](/apis/auth-server/operations/post-request/).
 
 Provide a `subject` with the wallet address in the list of subject IDs.
 

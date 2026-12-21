@@ -31,15 +31,15 @@ La guía explica cómo verificar que un nuevo usuario tiene acceso a la direcci�
 ## Puntos finales
 
 - <Badge text="GET" variant="note" />
-  <LinkOut href="https://openpayments.dev/apis/wallet-address-server/operations/get-wallet-address/">
+  <LinkOut href="/apis/wallet-address-server/operations/get-wallet-address/">
     Get Wallet Address
   </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="https://openpayments.dev/apis/auth-server/operations/post-request/">
+  <LinkOut href="/apis/auth-server/operations/post-request/">
     Grant Request
   </LinkOut>
 - <Badge text="POST" variant="success" />
-  <LinkOut href="https://openpayments.dev/apis/auth-server/operations/post-continue/">
+  <LinkOut href="/apis/auth-server/operations/post-continue/">
     Grant Continuation Request
   </LinkOut>
 
@@ -47,7 +47,7 @@ La guía explica cómo verificar que un nuevo usuario tiene acceso a la direcci�
 
 ### 1. Obtener los datos de la dirección de billetera
 
-Primero, llame a la <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/wallet-address-server/operations/get-wallet-address) para la dirección de billetera proporcionada por el usuario.
+Primero, llame a la <Badge text="GET" variant="note" /> [Get Wallet Address API](/apis/wallet-address-server/operations/get-wallet-address/) para la dirección de billetera proporcionada por el usuario.
 
 <GetWalletAddress />
 
@@ -68,7 +68,7 @@ Primero, llame a la <Badge text="GET" variant="note" /> [Get Wallet Address API]
 
 ### 2. Solicitar una concesión de autorización interactiva para un pago saliente
 
-Utilice la información del servidor de autorización recibida en el paso anterior para llamar a la <Badge text="POST" variant="success" /> [Grant Request API](/apis/auth-server/operations/post-request).
+Utilice la información del servidor de autorización recibida en el paso anterior para llamar a la <Badge text="POST" variant="success" /> [Grant Request API](/apis/auth-server/operations/post-request/).
 
 Proporcione un `subject` con la dirección de la billetera en la lista de ID de sujetos.
 

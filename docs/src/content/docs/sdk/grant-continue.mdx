@@ -15,7 +15,7 @@ import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
 
-The [Grant Continuation Request API](/apis/#tag/grant/POST/continue/%7Bid%7D) lets you continue an interactive grant request during or after user interaction.
+The [Grant Continuation Request API](/apis/auth-server/operations/post-continue/) lets you continue an interactive grant request during or after user interaction.
 
 An authorization server can require a user (typically the client's end user) to approve the grant by interacting directly with the server. For example, by tapping an Approve button on a web page provided by the auth server. [Outgoing payment grant requests](/sdk/grant-create-outgoing) require interactive grants.
 
@@ -347,5 +347,5 @@ IO.puts("OUTGOING_PAYMENT_ACCESS_TOKEN_MANAGE_URL = #{grant.access_token.manage}
 
 ## References
 
-- [Auth server API reference](/apis/#tag/grant/POST/continue/%7Bid%7D)
+- [Auth server API reference](/apis/auth-server/operations/post-continue/)
 - [Grant negotiation and authorization](/identity/grants)
