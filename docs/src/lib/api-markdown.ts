@@ -123,6 +123,31 @@ function constraints(schema: Schema): string[] {
   return notes
 }
 
+/**
+ * Constraints on the items of an array whose items are a plain value, such as
+ * the allowed values of a string. Object and variant items are rendered as
+ * nested list items by `schemaChildren` instead.
+ */
+function itemConstraints(doc: Doc, schema: Schema): string[] {
+  if (schema.type !== 'array') return []
+  const notes: string[] = []
+  const items = (schema as OpenAPIV3_1.ArraySchemaObject).items
+  if (items) {
+    const item = flatten(doc, items)
+    if (!item.properties && !item.oneOf && !item.anyOf) {
+      for (const note of constraints(item)) {
+        notes.push(
+          note.startsWith('Allowed values: ')
+            ? note.replace('Allowed values: ', 'Allowed values for each item: ')
+            : `Each item: ${note}`
+        )
+      }
+    }
+  }
+  if (schema.uniqueItems) notes.push('Items must be unique.')
+  return notes
+}
+
 /** Indents every line after the first, so Markdown keeps it in the list item. */
 function indentBlock(text: string, indent: string): string {
   return text
@@ -201,9 +226,11 @@ function propertyItem(
   const inner = indent + '  '
   const meta = [typeLabel(doc, input), required ? 'required' : 'optional']
   if (schema.readOnly) meta.push('read-only')
-  const notes = [schema.description?.trim(), ...constraints(schema)].filter(
-    Boolean
-  ) as string[]
+  const notes = [
+    schema.description?.trim(),
+    ...constraints(schema),
+    ...itemConstraints(doc, schema)
+  ].filter(Boolean) as string[]
   const text = notes.length ? `: ${indentBlock(notes.join(' '), inner)}` : ''
   return [
     `${indent}- ${code(name)} (${meta.join(', ')})${text}`,
@@ -216,7 +243,7 @@ function renderSchema(doc: Doc, input: Schema | Ref): string {
   const schema = flatten(doc, input)
   const lines = [`Type: ${typeLabel(doc, input)}`]
   if (schema.description) lines.push('', schema.description.trim())
-  const notes = constraints(schema)
+  const notes = [...constraints(schema), ...itemConstraints(doc, schema)]
   if (notes.length) lines.push('', notes.join(' '))
   const children = schemaChildren(doc, input, '', 0, new Set())
   if (children.length) lines.push('', ...children)
@@ -283,7 +310,12 @@ function renderParameters(o: ApiOperation): string[] {
     ].filter(Boolean)
     const notes = [
       param.description?.trim(),
-      ...(param.schema ? constraints(flatten(o.doc, param.schema)) : [])
+      ...(param.schema
+        ? [
+            ...constraints(flatten(o.doc, param.schema)),
+            ...itemConstraints(o.doc, flatten(o.doc, param.schema))
+          ]
+        : [])
     ].filter(Boolean) as string[]
     const text = notes.length ? `: ${indentBlock(notes.join(' '), '  ')}` : ''
     lines.push(`- ${code(param.name)} (${meta.join(', ')})${text}`)
@@ -291,11 +323,15 @@ function renderParameters(o: ApiOperation): string[] {
   return [...lines, '']
 }
 
-function hasSignatureHeader(o: ApiOperation): boolean {
-  return [...o.pathParams, ...(o.op.parameters ?? [])].some((param) => {
-    const resolved = resolve<OpenAPIV3_1.ParameterObject>(o.doc, param)
-    return resolved.in === 'header' && resolved.name === 'Signature'
-  })
+/** Whether the operation takes a `Signature` header, and if it must be sent. */
+function signatureRequirement(
+  o: ApiOperation
+): 'required' | 'optional' | undefined {
+  const header = [...o.pathParams, ...(o.op.parameters ?? [])]
+    .map((param) => resolve<OpenAPIV3_1.ParameterObject>(o.doc, param))
+    .find((param) => param.in === 'header' && param.name === 'Signature')
+  if (!header) return undefined
+  return header.required ? 'required' : 'optional'
 }
 
 function renderAuthorization(o: ApiOperation): string[] {
@@ -307,10 +343,16 @@ function renderAuthorization(o: ApiOperation): string[] {
       ? 'Requires a GNAP access token, issued by the authorization server through [grant negotiation](/identity/grants/). Send it in the `Authorization` header with the `GNAP` prefix.'
       : 'No access token is required.'
   )
-  if (hasSignatureHeader(o)) {
+  const signature = signatureRequirement(o)
+  if (signature === 'required') {
     lines.push(
       '',
       'The request must be signed with the client’s key using [HTTP message signatures](/identity/http-signatures/), sent in the `Signature` and `Signature-Input` headers.'
+    )
+  } else if (signature === 'optional') {
+    lines.push(
+      '',
+      'The request can be signed with the client’s key using [HTTP message signatures](/identity/http-signatures/). The `Signature` and `Signature-Input` headers are optional for this operation.'
     )
   }
   return [...lines, '']
