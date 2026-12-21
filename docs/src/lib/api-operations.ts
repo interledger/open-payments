@@ -107,11 +107,15 @@ export function encodePath(path: string): string {
   return path.replace(/\{([^}]+)\}/g, '%7B$1%7D')
 }
 
-/** The operation's static reference page. */
+/**
+ * The operation's static reference page, the fallback for readers without
+ * JavaScript and for crawlers. Not /apis/<server>/operations/<operationId>/:
+ * those URLs, from an older reference, redirect to Scalar (astro.config.mjs).
+ */
 export function operationUrl(
   o: Pick<ApiOperation, 'server' | 'operationId'>
 ): string {
-  return `/apis/${o.server}/operations/${o.operationId}/`
+  return `/apis/reference/${o.server}/${o.operationId}/`
 }
 
 /** The operation in the Scalar explorer at /apis/, by Scalar's own hash id. */

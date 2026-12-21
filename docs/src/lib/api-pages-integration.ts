@@ -6,7 +6,7 @@ import { listOperations, operationUrl } from './api-operations.js'
 import { renderOperation } from './api-markdown.js'
 
 // Writes one Markdown page per API operation into the docs collection, at
-// src/content/docs/apis/<server>/operations/<operationId>.md, before Astro
+// src/content/docs/apis/reference/<server>/<operationId>.md, before Astro
 // syncs content. Starlight then builds them like any other page. The folder is
 // generated on every run and gitignored: edit the specs or api-markdown.ts,
 // not the files.
