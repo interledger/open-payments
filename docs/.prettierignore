@@ -5,3 +5,4 @@ public
 dist
 **/*.min.css
 **/*.min.js
+src/content/docs/apis

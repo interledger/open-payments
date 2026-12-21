@@ -40,7 +40,7 @@ For this guide, you'll assume the role of an app developer. The guide explains h
     Grant Continuation Request
   </LinkOut>
 - <Badge text="GET" variant="note" />
-  <LinkOut href="https://openpayments.dev/apis/resource-server/operations/get-outgoing-payment-grant/">
+  <LinkOut href="/apis/#tag/outgoing-payment/GET/outgoing-payment-grant">
     Get Spent Amounts for Current Outgoing Payment Grant
   </LinkOut>
 
@@ -167,7 +167,7 @@ Include the `interact_ref` returned in the redirect URI's query parameters.
 
 ### 6. Get the outgoing payment grant's spent amounts
 
-You can provide your user with information about how much they have left to spend by calling the <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/apis/auth-server/operations/get-outgoing-payment-grant/).
+You can provide your user with information about how much they have left to spend by calling the <Badge text="GET" variant="note" /> [Get Spent Amounts for Current Outgoing Payment Grant API](/apis/#tag/outgoing-payment/GET/outgoing-payment-grant).
 
 The API uses the access token returned in the grant continuation response from Step 5. Since the outgoing payment grant is for an interval (three months), the API will only return the amounts for the current interval.
 

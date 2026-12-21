@@ -47,7 +47,7 @@ Cada campo forma parte del contrato observable externamente del FSP:
 - `authServer`: El URI del punto final de concesión del servidor de autorización que emite tókenes para esta wallet address. Los clientes envían todas las solicitudes de concesión aquí.
 - `resourceServer`: La URL base del servidor de recursos que aloja los recursos `incoming-payment`, `quote` y `outgoing-payment` para esta wallet address.
 
-El esquema completo de solicitud y respuesta está definido por la <LinkOut href='/apis/wallet-address-server/operations/get-wallet-address/'>wallet address server API</LinkOut>. Los FSP también deben exponer las claves vinculadas a una wallet address. Consulte <LinkOut href='/apis/wallet-address-server/operations/get-wallet-address-keys/'>Get keys bound to a wallet address</LinkOut>.
+El esquema completo de solicitud y respuesta está definido por la <LinkOut href='/apis/#tag/wallet-address/GET/'>wallet address server API</LinkOut>. Los FSP también deben exponer las claves vinculadas a una wallet address. Consulte <LinkOut href='/apis/#tag/wallet-address/GET/jwks.json'>Get keys bound to a wallet address</LinkOut>.
 
 ## Consideraciones sobre múltiples divisas
 

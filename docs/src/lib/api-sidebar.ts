@@ -1,15 +1,10 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import * as yaml from 'js-yaml'
-import type { OpenAPIV3_1 } from 'openapi-types'
-import { SPEC_DIR } from './spec-dir.js'
-import { HTTP_METHODS, type HttpMethod } from './http-methods.js'
-
-const SPECS = [
-  { file: 'auth-server.yaml', title: 'Auth server' },
-  { file: 'resource-server.yaml', title: 'Resource server' },
-  { file: 'wallet-address-server.yaml', title: 'Wallet address server' }
-]
+import type { HttpMethod } from './http-methods.js'
+import {
+  SPEC_FILES,
+  SPEC_TITLES,
+  listOperations,
+  scalarUrl
+} from './api-operations.js'
 
 interface SidebarBadge {
   text: string
@@ -46,35 +41,26 @@ function formatTag(tag: string): string {
   return tag.charAt(0).toUpperCase() + tag.slice(1).replace(/-/g, ' ')
 }
 
-function encodePath(path: string): string {
-  return path.replace(/\{([^}]+)\}/g, '%7B$1%7D')
-}
-
+// Server → tag → operation, linking into the Scalar explorer at /apis/. The
+// static page of each operation (see api-pages-integration.ts) is not listed
+// here: it is the fallback for readers without JavaScript and for crawlers.
 export function generateApiSidebar(): SidebarSpecGroup[] {
-  return SPECS.map(({ file, title }) => {
-    const spec = yaml.load(
-      readFileSync(resolve(SPEC_DIR, file), 'utf-8')
-    ) as OpenAPIV3_1.Document
-    const byTag: Record<string, SidebarLinkItem[]> = {}
-
-    for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
-      for (const method of HTTP_METHODS) {
-        const op = pathItem?.[method]
-        if (!op) continue
-        const tag = op.tags?.[0] ?? 'other'
-        if (!byTag[tag]) byTag[tag] = []
-        byTag[tag].push({
-          label: op.summary ?? path,
-          badge: METHOD_BADGE[method],
-          link: `/apis/#tag/${tag}/${method.toUpperCase()}${encodePath(path)}`
-        })
-      }
+  const operations = listOperations()
+  return SPEC_FILES.map((file) => {
+    const byTag = new Map<string, SidebarLinkItem[]>()
+    for (const o of operations) {
+      if (o.file !== file) continue
+      if (!byTag.has(o.tag)) byTag.set(o.tag, [])
+      byTag.get(o.tag)?.push({
+        label: o.summary,
+        badge: METHOD_BADGE[o.method],
+        link: scalarUrl(o)
+      })
     }
-
     return {
-      label: title,
+      label: SPEC_TITLES[file],
       collapsed: true,
-      items: Object.entries(byTag).map(([tag, items]) => ({
+      items: [...byTag].map(([tag, items]) => ({
         label: formatTag(tag),
         collapsed: true,
         items

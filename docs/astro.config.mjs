@@ -10,6 +10,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { loadEnv } from 'vite'
 import { generateApiSidebar } from './src/lib/api-sidebar.js'
+import { apiReferencePages } from './src/lib/api-pages-integration.js'
 
 const docsRoot = path.dirname(fileURLToPath(import.meta.url))
 const envFromFile = loadEnv(
@@ -51,6 +52,9 @@ export default defineConfig({
     })
   },
   integrations: [
+    // Must come before Starlight: it writes the API reference pages into the
+    // docs collection, which Starlight then builds.
+    apiReferencePages(),
     starlight({
       title: 'Open Payments',
       description:
@@ -171,6 +175,12 @@ Key terminology notes:
               paths: ['identity/**']
             },
             {
+              label: 'API reference',
+              description:
+                'One page per API operation of the authorization, resource, and wallet address servers: authorization, parameters, request and response schemas, and examples',
+              paths: ['apis/**']
+            },
+            {
               label: 'Implementing Open Payments',
               description:
                 'Guides for financial service providers (FSPs) implementing the Open Payments protocol on their own infrastructure',
@@ -181,7 +191,13 @@ Key terminology notes:
         starlightLinksValidator({
           errorOnLocalLinks: false,
           errorOnFallbackPages: false,
-          exclude: ['/apis/**', '/es/apis/**', '/openapi/**']
+          // The Scalar explorer at /apis/ is a custom page, which the validator
+          // can't check, and its #tag/... anchors only exist once Scalar runs.
+          // The static reference pages under /apis/reference/ are
+          // docs pages, so links to them are validated.
+          exclude: ({ link }) =>
+            /^\/(es\/)?apis\/?(#.*)?$/.test(link) ||
+            link.startsWith('/openapi/')
         }),
         starlightFullViewMode({
           leftSidebarEnabled: true,

@@ -1,24 +1,19 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import * as yaml from 'js-yaml'
 import type { OpenAPIV3_1 } from 'openapi-types'
-import { SPEC_DIR } from './spec-dir.js'
 import { HTTP_METHODS } from './http-methods.js'
+import {
+  SPEC_FILES,
+  SPEC_SERVERS,
+  loadSpec,
+  toSentenceCase
+} from './api-operations.js'
+
+export { SPEC_FILES }
 
 // OpenAPIV3_1.TagObject doesn't model vendor extensions, but 'x-displayName'
 // is a real, legal OpenAPI extension key that Scalar reads for sidebar labels.
 interface OverviewTagObject extends OpenAPIV3_1.TagObject {
   'x-displayName'?: string
-}
-
-function load(file: string): OpenAPIV3_1.Document {
-  return yaml.load(
-    readFileSync(resolve(SPEC_DIR, file), 'utf-8')
-  ) as OpenAPIV3_1.Document
-}
-
-function toSentenceCase(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
 }
 
 function overviewTag(
@@ -146,24 +141,13 @@ function mergeComponents(
   return merged as OpenAPIV3_1.ComponentsObject
 }
 
-// The source specs, in the order they are merged. Also published unchanged
-// under /openapi/ (see src/pages/openapi/[file].ts).
-export const SPEC_FILES = [
-  'auth-server.yaml',
-  'resource-server.yaml',
-  'wallet-address-server.yaml'
-] as const
-
 export function buildMergedSpec(): OpenAPIV3_1.Document {
-  const [auth, resource, wallet] = SPEC_FILES.map(load)
-
-  // One server per spec, agreed with Max on 2026-09-28. The specs list several
-  // each, which read as examples rather than deployments, and the extras only
-  // widened the server picker without making any sample more useful. Drop this
-  // override once the specs themselves carry a single server.
-  auth.servers = [{ url: 'https://auth.interledger-test.dev' }]
-  resource.servers = [{ url: 'https://ilp.interledger-test.dev' }]
-  wallet.servers = [{ url: 'https://ilp.interledger-test.dev/alice' }]
+  const [auth, resource, wallet] = SPEC_FILES.map((file) => {
+    const doc = loadSpec(file)
+    // See SPEC_SERVERS: one server per spec until the specs carry one.
+    doc.servers = SPEC_SERVERS[file]
+    return doc
+  })
 
   return {
     openapi: '3.1.0',
