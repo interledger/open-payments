@@ -36,9 +36,17 @@ const fallback =
       class="op-header__logo-img op-header__logo-img--dark"
     />
   </a>
-  <a href={fallback.href} class="op-header__back" id="back-link">
-    {fallback.label}
-  </a>
+  <nav class="op-header__links">
+    <!-- The merged spec behind this reference, as published under /openapi/.
+         It sits in the page markup rather than in Scalar's introduction so
+         Scalar's own download stays identical to the published file. -->
+    <a href="/openapi/open-payments.yaml" class="op-header__link" download>
+      {lang === 'es' ? 'Especificación OpenAPI' : 'OpenAPI spec'}
+    </a>
+    <a href={fallback.href} class="op-header__link" id="back-link">
+      {fallback.label}
+    </a>
+  </nav>
 </header>
 <script is:inline>
   ;(function () {
@@ -108,14 +116,28 @@ const fallback =
     display: block;
   }
 
-  .op-header__back {
+  .op-header__links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  /* Next to the logo and the back link, the spec link doesn't fit on a narrow
+     phone. The <link rel="alternate"> tags in the layout still point to it. */
+  @media (max-width: 30rem) {
+    .op-header__link[download] {
+      display: none;
+    }
+  }
+
+  .op-header__link {
     font-size: 0.875rem;
     text-decoration: none;
     white-space: nowrap;
     color: var(--op-header-muted);
   }
 
-  .op-header__back:hover {
+  .op-header__link:hover {
     color: var(--op-header-text);
   }
 </style>

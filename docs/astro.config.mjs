@@ -123,7 +123,29 @@ Key terminology notes:
                 'Source code, issues, and contributions for the Open Payments project'
             },
             {
-              label: 'OpenAPI specifications',
+              label: 'OpenAPI specification (all servers)',
+              url: 'https://openpayments.dev/openapi/open-payments.yaml',
+              description:
+                'The authorization, resource, and wallet address server specs merged into one OpenAPI 3.1 document. Also available as JSON at /openapi/open-payments.json'
+            },
+            {
+              label: 'OpenAPI specification: authorization server',
+              url: 'https://openpayments.dev/openapi/auth-server.yaml',
+              description:
+                'Grant requests, continuation, and token management (GNAP)'
+            },
+            {
+              label: 'OpenAPI specification: resource server',
+              url: 'https://openpayments.dev/openapi/resource-server.yaml',
+              description: 'Incoming payments, quotes, and outgoing payments'
+            },
+            {
+              label: 'OpenAPI specification: wallet address server',
+              url: 'https://openpayments.dev/openapi/wallet-address-server.yaml',
+              description: 'Wallet address details and public keys'
+            },
+            {
+              label: 'OpenAPI specifications source',
               url: 'https://github.com/interledger/open-payments-specifications',
               description:
                 'Hand-authored OpenAPI YAML specs for the auth server, resource server, and wallet address server'
@@ -159,7 +181,7 @@ Key terminology notes:
         starlightLinksValidator({
           errorOnLocalLinks: false,
           errorOnFallbackPages: false,
-          exclude: ['/apis/**', '/es/apis/**']
+          exclude: ['/apis/**', '/es/apis/**', '/openapi/**']
         }),
         starlightFullViewMode({
           leftSidebarEnabled: true,

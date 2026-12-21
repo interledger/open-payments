@@ -17,6 +17,38 @@ const { title, lang = 'en' } = Astro.props
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Machine-readable versions of this reference, for crawlers and AI tools
+         that can't read the client-rendered Scalar page. -->
+    <link
+      rel="alternate"
+      type="application/yaml"
+      href="/openapi/open-payments.yaml"
+      title="Open Payments OpenAPI specification (YAML)"
+    />
+    <link
+      rel="alternate"
+      type="application/json"
+      href="/openapi/open-payments.json"
+      title="Open Payments OpenAPI specification (JSON)"
+    />
+    <link
+      rel="alternate"
+      type="application/yaml"
+      href="/openapi/auth-server.yaml"
+      title="Authorization server OpenAPI specification"
+    />
+    <link
+      rel="alternate"
+      type="application/yaml"
+      href="/openapi/resource-server.yaml"
+      title="Resource server OpenAPI specification"
+    />
+    <link
+      rel="alternate"
+      type="application/yaml"
+      href="/openapi/wallet-address-server.yaml"
+      title="Wallet address server OpenAPI specification"
+    />
     <ThemeSync />
   </head>
   <body>

@@ -1,6 +1,6 @@
 ---
 title: Client libraries and test wallet
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-21
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -71,6 +71,15 @@ All libraries are open source and available on GitHub.
     newTab
   ></CustomCard>
 </CustomGrid>
+
+### OpenAPI specifications
+
+If your language has no SDK, or you want to generate a client or give an AI coding tool the API definition, use the OpenAPI specifications. They're regenerated from the <LinkOut href="https://github.com/interledger/open-payments-specifications">specifications repository</LinkOut> on every docs build.
+
+- [open-payments.yaml](/openapi/open-payments.yaml) (also as [JSON](/openapi/open-payments.json)): all three servers merged into one document, as shown in the [API reference](/apis/)
+- [auth-server.yaml](/openapi/auth-server.yaml): the authorization server
+- [resource-server.yaml](/openapi/resource-server.yaml): the resource server
+- [wallet-address-server.yaml](/openapi/wallet-address-server.yaml): the wallet address server
 
 ### Using the SDKs
 

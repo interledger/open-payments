@@ -15,7 +15,7 @@ export function getApiReferenceConfig(): ScalarConfiguration {
     isEditable: false,
     mcp: { disabled: true },
     agent: { disabled: true },
-    documentDownloadType: 'none',
+    documentDownloadType: 'both',
     // Defaults to 'localhost', which puts a Configure/Share/Deploy bar over
     // the reference during local development. Those controls drive Scalar's
     // hosted platform, which this published reference does not use.
