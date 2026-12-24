@@ -117,4 +117,23 @@ end
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.auth import InteractRef
+
+# After verifying the callback, use the pending grant's URI and access token
+continuation = grant.cont
+user_outgoing_payment_grant = client.grants.continue_grant(
+    url=continuation.uri,
+    access_token=continuation.access_token.value,
+    interact_ref=InteractRef(interact_ref=interact_ref),
+)
+
+if user_outgoing_payment_grant.access_token is None:
+    raise ValueError("Expected a finalized grant")
+```
+
+</TabItem>
 </Tabs>

@@ -300,4 +300,52 @@ end
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+# Both quotes debit the same customer wallet and include any applicable fees.
+combined_quote_amount = int(merchant_quote.debitAmount.value) + int(
+    platform_quote.debitAmount.value
+)
+
+pending_customer_outgoing_payment_grant = client.grants.request(
+    url=customer_wallet_address.authServer,
+    grant_request={
+        "access_token": {
+            "access": [
+                {
+                    "identifier": customer_wallet_address.id,
+                    "type": "outgoing-payment",
+                    "actions": ["create"],
+                    "limits": {
+                        "debitAmount": {
+                            "value": str(combined_quote_amount),
+                            "assetCode": customer_wallet_address.assetCode,
+                            "assetScale": customer_wallet_address.assetScale,
+                        },
+                    },
+                }
+            ]
+        },
+        "interact": {
+            "start": ["redirect"],
+            "finish": {
+                "method": "redirect",
+                "uri": "https://paymentplatform.example/finish",
+                "nonce": NONCE,
+            },
+        },
+    },
+)
+
+if not isinstance(
+    pending_customer_outgoing_payment_grant.root, InteractionInstructionsResponse
+):
+    raise ValueError("Expected an interactive grant")
+```
+
+</TabItem>
 </Tabs>

@@ -1,6 +1,6 @@
 ---
 title: Cancel a grant request
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-24
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -14,6 +14,7 @@ import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
 import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import PythonButton from '/src/content/docs/partials/sdk/_python-button.mdx'
 
 If your client no longer needs access to protected resources, the [Cancel Grant API](/apis/#tag/grant/DELETE/continue/%7Bid%7D) lets you cancel the corresponding grant request.
 
@@ -221,6 +222,26 @@ await client.CancelGrantAsync(
 
 # Cancel grant
 :ok = OpenPayments.Grant.cancel(client, continuation)
+```
+
+</TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Cancel grant
+    client.grants.cancel(CONTINUE_URI, access_token=CONTINUE_ACCESS_TOKEN)
 ```
 
 </TabItem>

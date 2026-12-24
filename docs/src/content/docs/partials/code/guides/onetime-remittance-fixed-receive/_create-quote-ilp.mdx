@@ -153,4 +153,23 @@ var senderQuote = await client.CreateQuoteAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import Amount, QuoteRequest
+
+sender_quote = client.quotes.create(
+    url=sender_wallet_address.resourceServer,
+    quote=QuoteRequest(
+        method="ilp",
+        walletAddress=sender_wallet_address.id,
+        receiver=recipient_incoming_payment.id,
+        receiveAmount=Amount(value="500000", assetCode="MXN", assetScale=2),
+    ),
+    access_token=sender_quote_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>

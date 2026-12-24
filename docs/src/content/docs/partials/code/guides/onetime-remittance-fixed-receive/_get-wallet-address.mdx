@@ -83,4 +83,17 @@ var recipientWalletAddress = await client.GetWalletAddressAsync("https://happyli
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+sender_wallet_address = client.wallet.get(
+    "https://cloudninebank.example.com/sender"
+)
+recipient_wallet_address = client.wallet.get(
+    "https://happylifebank.example.com/recipient"
+)
+```
+
+</TabItem>
 </Tabs>

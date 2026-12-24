@@ -1,6 +1,6 @@
 ---
 title: Create a quote grant request
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-24
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -16,6 +16,7 @@ import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
 import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import PythonButton from '/src/content/docs/partials/sdk/_python-button.mdx'
 
 The [Grant Request API](/apis/#tag/grant/POST/) lets you request a grant for quote, outgoing payment, and incoming payment resources.
 
@@ -399,6 +400,50 @@ end
 # Output
 IO.puts("QUOTE_ACCESS_TOKEN = #{grant.access_token.value}")
 IO.puts("QUOTE_ACCESS_TOKEN_MANAGE_URL = #{grant.access_token.manage}")
+```
+
+</TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+from open_payments_sdk.models.auth import GrantResponse
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Get wallet address information
+    wallet_address = client.wallet.get(WALLET_ADDRESS)
+
+    # Request quote grant
+    grant = client.grants.request(
+        url=wallet_address.authServer,
+        grant_request={
+            "access_token": {
+                "access": [
+                    {
+                        "type": "quote",
+                        "actions": ["create", "read", "read-all"],
+                    }
+                ]
+            }
+        },
+    )
+
+    # Check grant state
+    if not isinstance(grant.root, GrantResponse):
+        raise ValueError("Expected a finalized grant")
+
+    # Output
+    print(f"QUOTE_ACCESS_TOKEN = {grant.access_token.value}")
+    print(f"QUOTE_ACCESS_TOKEN_MANAGE_URL = {grant.access_token.manage}")
 ```
 
 </TabItem>

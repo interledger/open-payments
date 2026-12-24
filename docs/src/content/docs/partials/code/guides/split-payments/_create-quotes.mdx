@@ -215,4 +215,34 @@ var platformQuote = await client.CreateQuoteAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import QuoteRequest
+
+# Merchant
+merchant_quote = client.quotes.create(
+    url=customer_wallet_address.resourceServer,
+    quote=QuoteRequest(
+        method="ilp",
+        walletAddress=customer_wallet_address.id,
+        receiver=merchant_incoming_payment.id,
+    ),
+    access_token=customer_quote_grant.access_token.value,
+)
+
+# Platform
+platform_quote = client.quotes.create(
+    url=customer_wallet_address.resourceServer,
+    quote=QuoteRequest(
+        method="ilp",
+        walletAddress=customer_wallet_address.id,
+        receiver=platform_incoming_payment.id,
+    ),
+    access_token=customer_quote_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>

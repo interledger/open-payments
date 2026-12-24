@@ -125,4 +125,21 @@ var senderOutgoingPayment = await client.CreateOutgoingPaymentAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import OutgoingPaymentRequest
+
+sender_outgoing_payment = client.outgoing_payments.create(
+    url=sender_wallet_address.resourceServer,
+    payment=OutgoingPaymentRequest(
+        walletAddress=sender_wallet_address.id,
+        quoteId=sender_quote.id,
+    ),
+    access_token=sender_outgoing_payment_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>

@@ -176,4 +176,32 @@ coming soon
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+grant = client.grants.request(
+    url=user_wallet_address.authServer,
+    grant_request={
+        "subject": {
+            "sub_ids": [{"id": str(user_wallet_address.id), "format": "uri"}]
+        },
+        "interact": {
+            "start": ["redirect"],
+            "finish": {
+                "method": "redirect",
+                "uri": "https://paymentplatform.example/finish",
+                "nonce": NONCE,
+            },
+        },
+    },
+)
+
+if not isinstance(grant.root, InteractionInstructionsResponse):
+    raise ValueError("Expected an interactive grant")
+```
+
+</TabItem>
 </Tabs>

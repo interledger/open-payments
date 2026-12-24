@@ -125,4 +125,22 @@ var customerQuote = await client.CreateQuoteAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import QuoteRequest
+
+customer_quote = client.quotes.create(
+    url=customer_wallet_address.resourceServer,
+    quote=QuoteRequest(
+        method="ilp",
+        walletAddress=customer_wallet_address.id,
+        receiver=service_provider_incoming_payment.id,
+    ),
+    access_token=customer_quote_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>

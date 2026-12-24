@@ -1,6 +1,6 @@
 ---
 title: Create an outgoing payment grant request
-lastUpdated: 2026-12-05
+lastUpdated: 2026-12-24
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -16,6 +16,7 @@ import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
 import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import PythonButton from '/src/content/docs/partials/sdk/_python-button.mdx'
 
 The [Grant Request API](/apis/#tag/grant/POST/) lets you request a grant for outgoing payment, incoming payment, and quote resources.
 
@@ -806,6 +807,126 @@ IO.puts("CONTINUE_URI = #{grant.continue.uri}")
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+#### Generate without an interval
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Get wallet address information
+    wallet_address = client.wallet.get(WALLET_ADDRESS)
+
+    # Get the quote to use as the debit amount limit
+    quote = client.quotes.get(QUOTE_URL, access_token=QUOTE_ACCESS_TOKEN)
+
+    # Request outgoing payment grant
+    grant = client.grants.request(
+        url=wallet_address.authServer,
+        grant_request={
+            "access_token": {
+                "access": [
+                    {
+                        "identifier": wallet_address.id,
+                        "type": "outgoing-payment",
+                        "actions": ["list", "list-all", "read", "read-all", "create"],
+                        "limits": {
+                            "debitAmount": quote.debitAmount,
+                        },
+                    }
+                ]
+            },
+            "interact": {
+                "start": ["redirect"],
+                "finish": {
+                    "method": "redirect",
+                    "uri": "http://localhost:3344",
+                    "nonce": NONCE,
+                },
+            },
+        },
+    )
+
+    # Check grant state
+    if not isinstance(grant.root, InteractionInstructionsResponse):
+        raise ValueError("Expected an interactive grant")
+
+    # Output
+    print(f"Please interact at the following URL: {grant.interact.redirect}")
+    print(f"CONTINUE_ACCESS_TOKEN = {grant.cont.access_token.value}")
+    print(f"CONTINUE_URI = {grant.cont.uri}")
+```
+
+#### Generate with an interval
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Get wallet address information
+    wallet_address = client.wallet.get(WALLET_ADDRESS)
+
+    # Get the quote to use as the debit amount limit
+    quote = client.quotes.get(QUOTE_URL, access_token=QUOTE_ACCESS_TOKEN)
+
+    # Request outgoing payment grant
+    grant = client.grants.request(
+        url=wallet_address.authServer,
+        grant_request={
+            "access_token": {
+                "access": [
+                    {
+                        "identifier": wallet_address.id,
+                        "type": "outgoing-payment",
+                        "actions": ["list", "list-all", "read", "read-all", "create"],
+                        "limits": {
+                            "debitAmount": quote.debitAmount,
+                            "interval": "R/2016-08-24T08:00:00Z/P1D",
+                        },
+                    }
+                ]
+            },
+            "interact": {
+                "start": ["redirect"],
+                "finish": {
+                    "method": "redirect",
+                    "uri": "http://localhost:3344",
+                    "nonce": NONCE,
+                },
+            },
+        },
+    )
+
+    # Check grant state
+    if not isinstance(grant.root, InteractionInstructionsResponse):
+        raise ValueError("Expected an interactive grant")
+
+    # Output
+    print(f"Please interact at the following URL: {grant.interact.redirect}")
+    print(f"CONTINUE_ACCESS_TOKEN = {grant.cont.access_token.value}")
+    print(f"CONTINUE_URI = {grant.cont.uri}")
+```
+
+</TabItem>
 </Tabs>
 
 ## Create a subject verification request
@@ -962,6 +1083,45 @@ coming soon
 # Output
 IO.inspect(OpenPayments.Types.GrantResponse.to_map(grant), label: "GRANT")
 IO.puts("Please interact at the following URL: #{grant.interact.redirect}")
+```
+
+</TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Get wallet address information
+    wallet_address = client.wallet.get(WALLET_ADDRESS)
+
+    # Request subject verification without payment permissions
+    grant = client.grants.request(
+        url=wallet_address.authServer,
+        grant_request={
+            "subject": {
+                "sub_ids": [{"id": str(wallet_address.id), "format": "uri"}]
+            },
+            "interact": {"start": ["redirect"]},
+        },
+    )
+
+    if not isinstance(grant.root, InteractionInstructionsResponse):
+        raise ValueError("Expected an interactive grant")
+
+    # Output
+    print("GRANT =", grant.model_dump_json(exclude_none=True))
+    print(f"Please interact at the following URL: {grant.interact.redirect}")
 ```
 
 </TabItem>
