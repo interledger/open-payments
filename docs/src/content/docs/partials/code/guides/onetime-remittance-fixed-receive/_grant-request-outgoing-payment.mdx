@@ -271,4 +271,47 @@ end
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.auth import InteractionInstructionsResponse
+
+pending_sender_outgoing_payment_grant = client.grants.request(
+    url=sender_wallet_address.authServer,
+    grant_request={
+        "access_token": {
+            "access": [
+                {
+                    "identifier": sender_wallet_address.id,
+                    "type": "outgoing-payment",
+                    "actions": ["create"],
+                    "limits": {
+                        "receiveAmount": {
+                            "value": "500000",
+                            "assetCode": "MXN",
+                            "assetScale": 2,
+                        },
+                    },
+                }
+            ]
+        },
+        "interact": {
+            "start": ["redirect"],
+            "finish": {
+                "method": "redirect",
+                "uri": "https://myapp.example.com/finish",
+                "nonce": NONCE,
+            },
+        },
+    },
+)
+
+if not isinstance(
+    pending_sender_outgoing_payment_grant.root, InteractionInstructionsResponse
+):
+    raise ValueError("Expected an interactive grant")
+```
+
+</TabItem>
 </Tabs>
