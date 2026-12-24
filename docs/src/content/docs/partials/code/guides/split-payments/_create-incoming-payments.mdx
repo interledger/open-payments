@@ -232,4 +232,32 @@ var platformIncomingPayment = await client.CreateIncomingPaymentAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import Amount, IncomingPaymentRequest
+
+# Merchant
+merchant_incoming_payment = client.incoming_payments.create(
+    url=merchant_wallet_address.resourceServer,
+    payment=IncomingPaymentRequest(
+        walletAddress=merchant_wallet_address.id,
+        incomingAmount=Amount(value="9900", assetCode="USD", assetScale=2),
+    ),
+    access_token=merchant_incoming_payment_grant.access_token.value,
+)
+
+# Platform
+platform_incoming_payment = client.incoming_payments.create(
+    url=platform_wallet_address.resourceServer,
+    payment=IncomingPaymentRequest(
+        walletAddress=platform_wallet_address.id,
+        incomingAmount=Amount(value="100", assetCode="USD", assetScale=2),
+    ),
+    access_token=platform_incoming_payment_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>
