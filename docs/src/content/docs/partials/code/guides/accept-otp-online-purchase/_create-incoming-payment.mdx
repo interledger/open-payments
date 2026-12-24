@@ -139,4 +139,21 @@ var retailerIncomingPayment = await client.CreateIncomingPaymentAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import Amount, IncomingPaymentRequest
+
+retailer_incoming_payment = client.incoming_payments.create(
+    url=retailer_wallet_address.resourceServer,
+    payment=IncomingPaymentRequest(
+        walletAddress=retailer_wallet_address.id,
+        incomingAmount=Amount(value="140000", assetCode="MXN", assetScale=2),
+    ),
+    access_token=retailer_incoming_payment_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>
