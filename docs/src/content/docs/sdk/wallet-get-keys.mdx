@@ -1,6 +1,6 @@
 ---
 title: Get keys bound to a wallet address
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-24
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -13,6 +13,7 @@ import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
 import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import PythonButton from '/src/content/docs/partials/sdk/_python-button.mdx'
   
 The [Get Keys Bound to Wallet Address API](/apis/#tag/wallet-address/GET/jwks.json) lets you get the public keys associated with a wallet address.
 
@@ -194,6 +195,23 @@ Console.WriteLine($"WALLET ADDRESS KEYS: {JsonConvert.SerializeObject(walletAddr
 
 # Output
 IO.inspect(wallet_address_keys, label: "WALLET ADDRESS KEYS")
+```
+
+</TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+```python wrap
+from open_payments_sdk import UnauthenticatedClient
+
+# Initialize client
+with UnauthenticatedClient() as client:
+    # Get wallet address keys
+    wallet_address_keys = client.wallet.get_keys(WALLET_ADDRESS)
+
+    # Output
+    print("WALLET ADDRESS KEYS =", wallet_address_keys.model_dump_json(exclude_none=True))
 ```
 
 </TabItem>
