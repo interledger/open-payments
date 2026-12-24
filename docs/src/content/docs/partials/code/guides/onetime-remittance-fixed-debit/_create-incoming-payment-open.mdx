@@ -114,4 +114,20 @@ var recipientIncomingPayment = await client.CreateIncomingPaymentAsync(
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.resource import IncomingPaymentRequest
+
+recipient_incoming_payment = client.incoming_payments.create(
+    url=recipient_wallet_address.resourceServer,
+    payment=IncomingPaymentRequest(
+        walletAddress=recipient_wallet_address.id,
+    ),
+    access_token=recipient_incoming_payment_grant.access_token.value,
+)
+```
+
+</TabItem>
 </Tabs>
