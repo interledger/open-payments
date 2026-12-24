@@ -1,6 +1,6 @@
 ---
 title: Get an incoming payment
-lastUpdated: 2026-12-05
+lastUpdated: 2026-12-24
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -16,6 +16,7 @@ import GoButton from '/src/content/docs/partials/sdk/_go-button.mdx'
 import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
+import PythonButton from '/src/content/docs/partials/sdk/_python-button.mdx'
 
 The [Get an Incoming Payment API](/apis/#tag/incoming-payment/GET/incoming-payments/%7Bid%7D) lets you get the latest state of an incoming payment resource.
 
@@ -368,6 +369,48 @@ IO.inspect(OpenPayments.Types.IncomingPaymentWithMethods.to_map(incoming_payment
 
 # Output
 IO.inspect(OpenPayments.Types.PublicIncomingPayment.to_map(incoming_payment), label: "INCOMING PAYMENT")
+```
+
+</TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+<PythonButton />
+
+#### Get with authentication
+
+```python wrap
+from pathlib import Path
+
+from open_payments_sdk import OpenPaymentsClient
+
+# Initialize client
+with OpenPaymentsClient(
+    keyid=KEY_ID,
+    private_key=Path(PRIVATE_KEY_PATH).read_text(encoding="utf-8"),
+    client_wallet_address=CLIENT_WALLET_ADDRESS,
+) as client:
+    # Get incoming payment
+    incoming_payment = client.incoming_payments.get(
+        url=INCOMING_PAYMENT_URL,
+        access_token=INCOMING_PAYMENT_ACCESS_TOKEN,
+    )
+
+    # Output
+    print("INCOMING PAYMENT =", incoming_payment.model_dump_json(exclude_none=True))
+```
+
+#### Get without authentication
+
+```python wrap
+from open_payments_sdk import UnauthenticatedClient
+
+# Initialize client
+with UnauthenticatedClient() as client:
+    # Get incoming payment
+    incoming_payment = client.incoming_payments.get(INCOMING_PAYMENT_URL)
+
+    # Output
+    print("INCOMING PAYMENT =", incoming_payment.model_dump_json(exclude_none=True))
 ```
 
 </TabItem>
