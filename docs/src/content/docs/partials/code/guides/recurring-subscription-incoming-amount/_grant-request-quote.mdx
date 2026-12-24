@@ -151,4 +151,24 @@ end
 ```
 
 </TabItem>
+
+<TabItem label='Python' icon='seti:python'>
+
+```python wrap
+from open_payments_sdk.models.auth import GrantResponse
+
+customer_quote_grant = client.grants.request(
+    url=customer_wallet_address.authServer,
+    grant_request={
+        "access_token": {
+            "access": [{"type": "quote", "actions": ["create"]}]
+        }
+    },
+)
+
+if not isinstance(customer_quote_grant.root, GrantResponse):
+    raise ValueError("Expected a finalized grant")
+```
+
+</TabItem>
 </Tabs>
