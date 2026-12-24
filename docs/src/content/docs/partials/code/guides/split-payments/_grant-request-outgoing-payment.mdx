@@ -306,7 +306,10 @@ end
 ```python wrap
 from open_payments_sdk.models.auth import InteractionInstructionsResponse
 
-combined_quote_amount = "10000"  # 9900 + 100
+# Both quotes debit the same customer wallet and include any applicable fees.
+combined_quote_amount = int(merchant_quote.debitAmount.value) + int(
+    platform_quote.debitAmount.value
+)
 
 pending_customer_outgoing_payment_grant = client.grants.request(
     url=customer_wallet_address.authServer,
@@ -319,9 +322,9 @@ pending_customer_outgoing_payment_grant = client.grants.request(
                     "actions": ["create"],
                     "limits": {
                         "debitAmount": {
-                            "value": combined_quote_amount,
-                            "assetCode": "USD",
-                            "assetScale": 2,
+                            "value": str(combined_quote_amount),
+                            "assetCode": customer_wallet_address.assetCode,
+                            "assetScale": customer_wallet_address.assetScale,
                         },
                     },
                 }

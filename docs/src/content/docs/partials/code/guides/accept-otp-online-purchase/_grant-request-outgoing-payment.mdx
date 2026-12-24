@@ -276,13 +276,7 @@ pending_customer_outgoing_payment_grant = client.grants.request(
                     "identifier": customer_wallet_address.id,
                     "type": "outgoing-payment",
                     "actions": ["create"],
-                    "limits": {
-                        "debitAmount": {
-                            "value": "140000",
-                            "assetCode": "MXN",
-                            "assetScale": 2,
-                        },
-                    },
+                    "limits": {"debitAmount": customer_quote.debitAmount},
                 }
             ]
         },
