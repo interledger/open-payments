@@ -1,6 +1,6 @@
 ---
 title: Get a quote
-lastUpdated: 2026-12-05
+lastUpdated: 2026-12-24
 ---
 
 import { LinkOut } from '@interledger/docs-design-system'
@@ -15,9 +15,11 @@ import JavaButton from '/src/content/docs/partials/sdk/_java-button.mdx'
 import NetButton from '/src/content/docs/partials/sdk/_net-button.mdx'
 import ElixirButton from '/src/content/docs/partials/sdk/_elixir-button.mdx'
 
-The [Get a Quote API](/apis/#tag/quote/GET/quotes/%7Bid%7D) lets you get the latest details for a quote resource. For example, its state (whether it's valid or expired), the total amount that the recipient should receive, and the total amount to be debited from the sender.
+The [Get a Quote API](/apis/#tag/quote/GET/quotes/%7Bid%7D) lets you get the latest details for a quote resource, including `debitAmount`, `receiveAmount`, and `expiresAt`. When the quote includes `expiresAt`, compare that timestamp with the current time to determine whether the quoted amounts are still usable.
 
-The code snippets below let an authorized client receive the state and other details of a specific quote.
+Retrieving a quote does not create an outgoing payment and does not move funds. After you confirm the quote is still valid, the client still needs an outgoing payment grant and a [Create Outgoing Payment](/sdk/outgoing-create/) request that includes the quote `id`.
+
+The code snippets below let an authorized client receive the latest details of a specific quote.
 
 <Begin />
 
@@ -250,7 +252,41 @@ IO.inspect(OpenPayments.Types.Quote.to_map(quote), label: "QUOTE")
 </TabItem>
 </Tabs>
 
+## Check quote expiry
+
+The response includes the quoted amounts and, when provided, an `expiresAt` timestamp.
+
+```json wrap
+{
+  "id": "https://cloudninebank.example.com/quotes/{...}",
+  "walletAddress": "https://cloudninebank.example.com/sender",
+  "receiver": "https://happylifebank.example.com/incoming-payments/{...}",
+  "debitAmount": {
+    "value": "10000",
+    "assetCode": "USD",
+    "assetScale": 2
+  },
+  "receiveAmount": {
+    "value": "170000",
+    "assetCode": "MXN",
+    "assetScale": 2
+  },
+  "method": "ilp",
+  "createdAt": "2025-03-12T23:22:51.50Z",
+  "expiresAt": "2025-03-12T23:24:51.50Z"
+}
+```
+
+:::note[Expiring quotes]
+When a quote includes an `expiresAt` timestamp and the current time is at or after `expiresAt`, the quoted `debitAmount` is no longer valid. Request a new quote before creating the outgoing payment. This check is especially useful after a delay, such as waiting for the sender to approve an interactive outgoing payment grant. If the quote does not include `expiresAt`, this timestamp check does not apply.
+
+If outgoing payment creation fails because the quote expired, request a new quote and try again. See [step 5](/guides/onetime-remittance-fixed-debit/#5-request-the-creation-of-a-quote-resource) and [step 10](/guides/onetime-remittance-fixed-debit/#10-request-the-creation-of-an-outgoing-payment-resource) of the fixed-debit remittance guide.
+:::
+
 ## References
 
 - [Resource server API reference](/apis/#tag/quote/GET/quotes/%7Bid%7D)
 - [Quote resource](/concepts/resources/#quote)
+- [Create a quote](/sdk/quote-create/)
+- [Create an outgoing payment](/sdk/outgoing-create/)
+- [Send a remittance with fixed debit amount](/guides/onetime-remittance-fixed-debit/#5-request-the-creation-of-a-quote-resource)
